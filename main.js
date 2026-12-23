@@ -34,11 +34,43 @@ const REACTIONS = [
   ['cSugar', '砂糖を溶かすと湯気が甘く変わる', true],
   ['cWatch', '置き時計と懐中時計の時刻がそろった', true],
 ];
-const LABEL = Object.fromEntries(REACTIONS.map(r => [r[0], r]));
+// キッチン・玄関（rooms.js で実装）。部屋をまたぐ連鎖は「その連鎖が完成する部屋」に数える
+const REACTIONS_KITCHEN = [
+  ['kLight', '台所の明かりが灯った'],
+  ['kWindow', '窓から夜風'],
+  ['kFridge', '冷蔵庫を開けた'],
+  ['kSink', '蛇口から水'],
+  ['kStove', 'コンロに火がついた'],
+  ['kShelf', '棚の器がカチャカチャ'],
+  ['kRice', '炊飯器を開けた'],
+  ['kTeapot', '急須のふたがカタッ'],
+  ['kBoil', 'やかんがピーッ'],
+  ['cTea', 'お茶を淹れた（水→火→急須→湯呑み）', true],
+  ['cOnigiri', '夜食のおにぎり（茶碗→ごはん→梅干し）', true],
+];
+const REACTIONS_GENKAN = [
+  ['gLight', '玄関灯が灯った'],
+  ['gDoor', '引き戸がガタガタ'],
+  ['gShoebox', '下駄箱を開けた'],
+  ['gUmbrella', '傘からしずく'],
+  ['gKeys', '鍵がちゃりん'],
+  ['gClock', '壁時計をつついた'],
+  ['gSlippers', 'スリッパを揃えた'],
+  ['gPlant', '観葉植物がゆらり'],
+  ['cWelcome', 'おかえりの支度（スリッパ→灯り→足音）', true],
+  ['cWallClock', '机の電池で壁時計が動き出した', true],
+];
+const ROOMS = {
+  desk: { name: '机', list: REACTIONS },
+  kitchen: { name: 'キッチン', list: REACTIONS_KITCHEN },
+  genkan: { name: '玄関', list: REACTIONS_GENKAN },
+};
+const ALL_REACTIONS = [...REACTIONS, ...REACTIONS_KITCHEN, ...REACTIONS_GENKAN];
+const LABEL = Object.fromEntries(ALL_REACTIONS.map(r => [r[0], r]));
 const STORE = 'pixel-workbench-found-v1';
 let found;
 try { found = new Set(JSON.parse(localStorage.getItem(STORE) || '[]')); } catch { found = new Set(); }
-$('nTotal').textContent = REACTIONS.length;
+$('nTotal').textContent = ALL_REACTIONS.length;
 
 let toastTimer;
 function discover(key) {
@@ -47,21 +79,29 @@ function discover(key) {
   try { localStorage.setItem(STORE, JSON.stringify([...found])); } catch { /* private mode */ }
   updateCounter();
   const [, label, chain] = LABEL[key];
-  toast(`${chain ? '連鎖！ ' : '✦ '}${label}  (${countFound()}/${REACTIONS.length})`, chain);
+  toast(`${chain ? '連鎖！ ' : '✦ '}${label}  (${countFound()}/${ALL_REACTIONS.length})`, chain);
 }
 function toast(msg, chain = false, ms = 2600) {
   const t = $('toast');
   t.textContent = msg; t.classList.toggle('chain', !!chain); t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
 }
-const countFound = () => REACTIONS.filter(r => found.has(r[0])).length;
+const countIn = list => list.filter(r => found.has(r[0])).length;
+const countFound = () => countIn(ALL_REACTIONS);
 function updateCounter() {
   $('nFound').textContent = countFound();
+  // 部屋タブに部屋別の数
+  document.querySelectorAll('#rooms button').forEach(b => {
+    const r = ROOMS[b.dataset.room];
+    b.querySelector('small').textContent = `${countIn(r.list)}/${r.list.length}`;
+  });
   if (!$('list').hidden) renderList();
 }
 function renderList() {
-  $('list').innerHTML = REACTIONS.map(([k, label, chain]) =>
-    found.has(k) ? `<div>✓ ${chain ? '[連鎖] ' : ''}${label}</div>` : `<div class="no">・ ${chain ? '[連鎖] ' : ''}？？？</div>`).join('');
+  $('list').innerHTML = Object.values(ROOMS).map(r =>
+    `<div class="lh">${r.name} ${countIn(r.list)}/${r.list.length}</div>` +
+    r.list.map(([k, label, chain]) =>
+      found.has(k) ? `<div>✓ ${chain ? '[連鎖] ' : ''}${label}</div>` : `<div class="no">・ ${chain ? '[連鎖] ' : ''}？？？</div>`).join('')).join('');
 }
 updateCounter();
 
@@ -77,6 +117,8 @@ const S = {
   steamTimer: null, sugarIn: 0, stir: 0, sweetTimer: null,
   bookOpen: false,
   scribbles: 0, reply: false,
+  room: 'desk',
+  want: null, // 電池を待っている時計（'desk' / 'wall'）。もう一方の動いている時計をタップすると電池を外せる
 };
 
 // ---------------------------------------------------------------- スプライト
@@ -208,16 +250,19 @@ const HOTSPOTS = [
   ['note', 47.0, 52.9, 11.2, 10.6, 'メモ帳'],
   ['drawerItems', 51.0, 30.8, 8.1, 6.2, '引き出しの中身（電池・鍵・手紙・角砂糖）'],
 ];
-const hsLayer = $('hotspots');
 const HS = {};
-for (const [id, l, t, w, h, label, kind] of HOTSPOTS) {
-  const d = document.createElement('div');
-  d.className = 'hs' + (kind ? ' ' + kind : '');
-  d.id = 'hs-' + id; d.title = label;
-  d.setAttribute('role', 'button'); d.setAttribute('aria-label', label); d.tabIndex = 0;
-  Object.assign(d.style, { left: l + '%', top: t + '%', width: w + '%', height: h + '%' });
-  hsLayer.appendChild(d); HS[id] = d;
+// 部屋ごとのホットスポットを作る（キッチン・玄関は rooms.js から 'k-' / 'g-' 接頭辞で呼ぶ）
+function buildHotspots(layer, list) {
+  for (const [id, l, t, w, h, label, kind] of list) {
+    const d = document.createElement('div');
+    d.className = 'hs' + (kind ? ' ' + kind : '');
+    d.id = 'hs-' + id; d.title = label;
+    d.setAttribute('role', 'button'); d.setAttribute('aria-label', label); d.tabIndex = 0;
+    Object.assign(d.style, { left: l + '%', top: t + '%', width: w + '%', height: h + '%' });
+    layer.appendChild(d); HS[id] = d;
+  }
 }
+buildHotspots($('hotspots'), HOTSPOTS);
 HS.drawerItems.hidden = true;
 
 function onTap(id, fn) {
@@ -428,7 +473,7 @@ onTap('record', () => {
 // 道具の絵（ローカル座標、中心 0,0）。引き出しの中と HUD のアイコンで共用
 const ITEM = {
   battery: { name: '電池', svg: `<rect x="-24" y="-9" width="40" height="18" fill="#2f7a3a"/><rect x="-24" y="-9" width="40" height="5" fill="#57b062"/><rect x="16" y="-9" width="8" height="18" fill="#d8c27a"/><rect x="24" y="-4" width="4" height="8" fill="#e9e2c8"/>`,
-    pick: '電池を手に取った', hint: '電池 → 時計へ', target: 'clock' },
+    pick: '電池を手に取った', hint: () => S.room === 'genkan' ? '電池 → 壁時計へ' : '電池 → 時計へ', target: 'clock' },
   key: { name: '小さな鍵', svg: `<rect x="-18" y="-8" width="14" height="14" fill="none" stroke="#e0b44c" stroke-width="5"/><rect x="-4" y="-3" width="26" height="5" fill="#e0b44c"/><rect x="14" y="2" width="4" height="6" fill="#e0b44c"/><rect x="6" y="2" width="4" height="4" fill="#e0b44c"/>`,
     pick: '小さな真鍮の鍵。どこかに小さな鍵穴があったような…', hint: '鍵 → 鍵穴のあるものへ', target: 'books' },
   letter: { name: '手紙', svg: `<rect x="-20" y="-12" width="38" height="24" fill="#efe4c8"/><rect x="-20" y="-12" width="38" height="24" fill="none" stroke="#b9a37c" stroke-width="2"/><path d="M-20 -12 L-1 2 L18 -12" fill="none" stroke="#b9a37c" stroke-width="3"/><rect x="-3" y="-1" width="6" height="6" fill="#b3262a"/>`,
@@ -498,7 +543,10 @@ function refreshItems() {
   const hand = $('hand');
   hand.hidden = !S.held;
   body.dataset.held = S.held || '';
-  if (S.held) { $('handIcon').innerHTML = iconSVG(S.held); $('handLabel').textContent = ITEM[S.held].hint; }
+  if (S.held) {
+    const h = ITEM[S.held].hint;
+    $('handIcon').innerHTML = iconSVG(S.held); $('handLabel').textContent = typeof h === 'function' ? h() : h;
+  }
   refreshDrawerView();
   setStatus();
 }
@@ -523,6 +571,8 @@ function pickItem(k) {
 }
 function putBack(silent) {
   if (!S.held) return;
+  // 台所の道具などは自分の置き場へ戻る（rooms.js が ITEM[k].putBack を定義）
+  if (ITEM[S.held].putBack) { const k = S.held; S.held = null; ITEM[k].putBack(silent); refreshItems(); return; }
   if (S.held !== 'sugar') S.where[S.held] = 'drawer';
   S.held = null;
   if (!silent) { SND.sfx.drawer(false); toast('引き出しに戻した'); }
@@ -709,14 +759,30 @@ onTap('clock', () => {
     useHeld(); S.where.battery = 'clock'; body.classList.add('clockRun');
     SND.setClock(true); SND.sfx.chime(); discover('cBattery'); discover('clock');
     if (S.watchSeen) discover('cWatch');
+    S.want = null;
+  } else if (S.where.battery === 'clock' && S.want === 'wall') {
+    // 玄関の壁時計が電池を待っている: 置き時計から電池を外して持っていく
+    takeBatteryFrom('desk');
+    toast('置き時計から電池を外した。玄関の壁時計へ持っていこう', false, 3400);
   } else if (S.where.battery === 'clock') {
     SND.sfx.chime(); discover('clock');
   } else {
     SND.sfx.dullClick(); discover('clock');
-    toast('…止まっている。電池が切れているみたい');
+    S.want = 'desk';
+    toast(S.where.battery === 'wall' ? '…止まっている。電池は玄関の壁時計の中だ' : '…止まっている。電池が切れているみたい');
   }
   replay(c, 'wobble'); setStatus();
 });
+// 電池を時計から外して手に持つ（机の置き時計 'desk' / 玄関の壁時計 'wall'）
+function takeBatteryFrom(which) {
+  if (which === 'desk') { body.classList.remove('clockRun'); SND.setClock(false); }
+  else stopWallClock();
+  if (S.held) putBack(true);
+  S.where.battery = 'hand'; S.held = 'battery'; S.want = null;
+  SND.sfx.pickup();
+  refreshItems();
+}
+let stopWallClock = () => {}; // rooms.js が差し替える
 (function tickHand() {
   if (S.where.battery === 'clock') hand.setAttribute('transform', `rotate(${(Math.floor(Date.now() / 1000) % 60) * 6} 1190 572)`);
   requestAnimationFrame(tickHand);
@@ -806,12 +872,37 @@ refreshItems();
 // スマホ縦: 机を拡大表示し、最初は机の中央を表示。
 // パンは viewport のネイティブスクロール（タップ物の上でもスワイプで動く）。
 // ドラッグ操作する物（ラジオ・ダイヤル・コーヒー）は touch-action:none なのでスクロールと競合しない。
-const FOCUS = [0.505, 0.42]; // 机の中心（ステージ比）
+// 部屋ごとの見どころの中心（ステージ比）
+const FOCUS = { desk: [0.505, 0.42], kitchen: [0.5, 0.52], genkan: [0.5, 0.45] };
+const ROOM_STAGE = { desk: stage, kitchen: $('stageKitchen'), genkan: $('stageGenkan') };
 function centerView() {
-  const v = $('viewport');
-  v.scrollLeft = stage.offsetWidth * FOCUS[0] - v.clientWidth / 2;
-  v.scrollTop = stage.offsetTop + stage.offsetHeight * FOCUS[1] - v.clientHeight / 2;
+  const v = $('viewport'), st = ROOM_STAGE[S.room], f = FOCUS[S.room];
+  v.scrollLeft = st.offsetWidth * f[0] - v.clientWidth / 2;
+  v.scrollTop = st.offsetTop + st.offsetHeight * f[1] - v.clientHeight / 2;
 }
+// 部屋の切り替え。机の状態（ランプ・ラジオ・レコード・時計）はそのまま続き、音は壁越しにこもって聞こえる
+const roomHooks = []; // rooms.js が (room) => void を登録
+function setRoom(room) {
+  if (!ROOMS[room] || room === S.room) return;
+  S.room = room;
+  for (const [k, el] of Object.entries(ROOM_STAGE)) el.hidden = k !== room;
+  body.dataset.room = room;
+  document.querySelectorAll('#rooms button').forEach(b => b.setAttribute('aria-selected', b.dataset.room === room));
+  if (room !== 'desk') closeDrawerView();
+  SND.setRoom(room);
+  SND.sfx.stepsRoom();
+  roomHooks.forEach(fn => fn(room));
+  refreshItems();
+  centerView();
+}
+$('rooms').addEventListener('click', e => { const b = e.target.closest('button[data-room]'); if (b) setRoom(b.dataset.room); });
+body.dataset.room = 'desk';
+// キーボード: 1 / 2 / 3 で部屋移動（クローズアップ表示中・入力中は無効）
+document.addEventListener('keydown', e => {
+  if (!dv.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+  const r = { 1: 'desk', 2: 'kitchen', 3: 'genkan' }[e.key];
+  if (r) setRoom(r);
+});
 let lastW = innerWidth;
 window.addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; centerView(); } });
 centerView();

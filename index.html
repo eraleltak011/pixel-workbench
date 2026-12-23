@@ -9,7 +9,7 @@
 </head>
 <body>
 <div id="viewport">
-  <div id="stage">
+  <div id="stage" class="stage room">
     <img id="bg" src="assets/desk.jpg" alt="ドット絵の机。ラジオ、時計、ランプ、引き出し、植物、本、コーヒー、レコードプレーヤー、ノート" draggable="false">
 
     <!-- 画像の一部を切り出して動かす「スプライト」 -->
@@ -74,12 +74,73 @@
 
     <div id="hotspots"></div>
   </div>
+
+  <!-- キッチン（assets/kitchen.jpg、座標は元画像 2688x1512 px） -->
+  <div class="stage room" id="stageKitchen" hidden>
+    <img class="rbg" src="assets/kitchen.jpg" alt="ドット絵の台所。冷蔵庫、窓、吊り照明、棚の器、シンク、コンロとやかん、炊飯器、ちゃぶ台の急須と湯呑み" draggable="false">
+    <div class="sprite rspr" id="kKettle"></div>
+    <svg class="rfx" viewBox="0 0 2688 1512" preserveAspectRatio="none">
+      <g id="kFridgeLight"><polygon points="738,800 958,774 962,1120 742,1140" fill="#dff4ff"/></g>
+      <g id="kUme" shape-rendering="crispEdges"><rect x="826" y="700" width="40" height="34" fill="#f1e9dc" stroke="#8a7350" stroke-width="3"/><rect x="822" y="692" width="48" height="10" fill="#b3262a"/><rect x="834" y="714" width="10" height="10" fill="#c43a3a"/><rect x="848" y="718" width="10" height="10" fill="#d24848"/></g>
+      <g id="kWater"><rect x="1460" y="690" width="7" height="78" fill="#bfe6ff"/><rect x="1462" y="690" width="3" height="78" fill="#ffffff"/><ellipse cx="1462" cy="770" rx="20" ry="6" fill="none" stroke="#bfe6ff" stroke-width="3"/></g>
+      <g id="kFlame" shape-rendering="crispEdges">
+        <rect x="1712" y="858" width="10" height="14" fill="#4aa8ff"/><rect x="1728" y="854" width="10" height="18" fill="#6cc0ff"/><rect x="1744" y="854" width="10" height="18" fill="#4aa8ff"/><rect x="1760" y="858" width="10" height="14" fill="#6cc0ff"/>
+        <rect x="1730" y="864" width="6" height="8" fill="#e8f6ff"/><rect x="1746" y="864" width="6" height="8" fill="#e8f6ff"/>
+      </g>
+      <g id="kBoil" class="kSteam"><path class="kw" d="M1694 790 q-14 -18 0 -36 q14 -18 0 -36"/><path class="kw d1" d="M1680 786 q12 -18 -2 -36 q-14 -18 2 -36"/><path class="kw d2" d="M1708 788 q-12 -16 2 -34 q14 -16 0 -34"/></g>
+      <g id="kRiceSteam" class="kSteam"><path class="kw" d="M1880 820 q-14 -18 0 -36 q14 -18 0 -36"/><path class="kw d1" d="M1900 816 q14 -18 0 -36 q-14 -18 0 -36"/><path class="kw d2" d="M1862 818 q-10 -16 2 -32 q12 -16 0 -32"/></g>
+      <g id="kCupSteam" class="kSteam"><path class="kw" d="M1300 1140 q-14 -18 0 -36 q14 -18 0 -36 q-12 -14 0 -28"/><path class="kw d1" d="M1318 1142 q14 -18 0 -36 q-14 -18 0 -36 q12 -14 0 -28"/><path class="kw d2" d="M1286 1144 q-12 -16 2 -34 q14 -16 0 -32"/></g>
+      <g id="kPour"><path d="M1262 1112 q26 4 38 32" fill="none" stroke="#c9a24a" stroke-width="6" stroke-dasharray="8 6"/></g>
+      <g id="kOnigiri" shape-rendering="crispEdges">
+        <ellipse cx="1190" cy="1214" rx="54" ry="16" fill="#e9e2d0" stroke="#8a7350" stroke-width="3"/>
+        <polygon points="1190,1160 1222,1206 1158,1206" fill="#fbf8f0" stroke="#cfc4ad" stroke-width="3"/>
+        <rect x="1170" y="1190" width="40" height="17" fill="#1f2a22"/><rect x="1186" y="1176" width="9" height="9" fill="#c43a3a"/>
+      </g>
+      <g id="kLeaves"></g>
+    </svg>
+    <div class="rdark"></div>
+    <div class="rglow" id="kGlow"></div>
+    <div class="rhs" id="hotspotsKitchen"></div>
+  </div>
+
+  <!-- 玄関（assets/genkan.jpg） -->
+  <div class="stage room" id="stageGenkan" hidden>
+    <img class="rbg" src="assets/genkan.jpg" alt="ドット絵の玄関。格子の引き戸、玄関灯、傘立て、下駄箱、壁時計、鍵掛け、上がり框のスリッパ、観葉植物" draggable="false">
+    <div class="sprite rspr" id="gSlipA"></div>
+    <div class="sprite rspr" id="gSlipB"></div>
+    <div class="sprite rspr" id="gPlant"></div>
+    <svg class="rfx" viewBox="0 0 2688 1512" preserveAspectRatio="none">
+      <!-- 引き戸のすりガラス越しの人影 -->
+      <g id="gVisitor"><ellipse cx="960" cy="640" rx="34" ry="40" fill="#2a1d2a"/><path d="M905 860 L912 720 Q960 680 1008 720 L1015 860 Z" fill="#2a1d2a"/></g>
+      <g id="gWallFace">
+        <ellipse cx="1643" cy="420" rx="43" ry="46" fill="#ebe3cf"/>
+        <g id="gTicks" fill="#3a2a1a"></g>
+        <line id="gHour" x1="1643" y1="420" x2="1643" y2="394" stroke="#2a1d10" stroke-width="6"/>
+        <line id="gMin" x1="1643" y1="420" x2="1643" y2="382" stroke="#2a1d10" stroke-width="4"/>
+        <line id="gSec" x1="1643" y1="428" x2="1643" y2="380" stroke="#b3262a" stroke-width="2"/>
+        <rect x="1639" y="416" width="8" height="8" fill="#4a2a10"/>
+      </g>
+      <!-- 下駄箱の左の戸を開けた隙間 -->
+      <g id="gShoeGap" shape-rendering="crispEdges"><polygon points="1296,618 1352,644 1352,832 1296,806" fill="#1a0f08"/><rect x="1306" y="700" width="34" height="12" fill="#7a4a2a"/><rect x="1306" y="770" width="34" height="12" fill="#3a3a44"/></g>
+      <ellipse id="gPuddle" cx="1236" cy="880" rx="30" ry="7" fill="#9cc4e8"/>
+      <g id="gDrip"></g>
+      <g id="gSparks"></g>
+    </svg>
+    <div class="rdark"></div>
+    <div class="rglow" id="gGlow"></div>
+    <div class="rhs" id="hotspotsGenkan"></div>
+  </div>
 </div>
 
 <div id="hud">
   <div id="topRow">
     <div id="counter">見つけた反応 <b id="nFound">0</b> / <b id="nTotal">0</b></div>
-    <button id="zoomBtn" type="button" title="部屋全体を表示 / 机を拡大" aria-pressed="false">全体</button>
+    <button id="zoomBtn" type="button" title="部屋全体を表示 / 拡大" aria-pressed="false">全体</button>
+  </div>
+  <div id="rooms" role="tablist" aria-label="部屋">
+    <button type="button" role="tab" data-room="desk" aria-selected="true">机 <small></small></button>
+    <button type="button" role="tab" data-room="kitchen" aria-selected="false">キッチン <small></small></button>
+    <button type="button" role="tab" data-room="genkan" aria-selected="false">玄関 <small></small></button>
   </div>
   <div id="status"></div>
   <div id="hand" hidden><span id="handIcon"></span><span id="handLabel"></span><button id="handBack" type="button">戻す</button></div>
@@ -114,9 +175,10 @@
 </div>
 <div id="list" hidden></div>
 <div id="toast"></div>
-<div id="intro">机のものをタップ・ドラッグしてみてください（音が出ます）<span class="portraitOnly">。左右にスワイプで机を見渡せます</span></div>
+<div id="intro">机のものをタップ・ドラッグしてみてください（音が出ます）。「机／キッチン／玄関」ボタンで部屋を移動できます<span class="portraitOnly">。左右にスワイプで見渡せます</span></div>
 
 <script src="audio.js"></script>
 <script src="main.js"></script>
+<script src="rooms.js"></script>
 </body>
 </html>

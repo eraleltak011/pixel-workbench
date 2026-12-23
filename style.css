@@ -9,7 +9,7 @@ html, body {
   position: fixed; inset: 0; overflow: auto;
   display: flex; align-items: center; justify-content: center;
 }
-#stage {
+#stage, .stage {
   position: relative; flex: none;
   width: min(100vw, 177.78vh); aspect-ratio: 16 / 9;
   user-select: none; -webkit-user-select: none; overflow: hidden;
@@ -17,14 +17,14 @@ html, body {
 /* スマホ縦: 下の HUD 分を除いた高さいっぱいまで机を拡大（最大 280vw）。
    はみ出た分は viewport のスクロール（スワイプ）でパンする。「全体」ボタンで画面幅に収める */
 @media (orientation: portrait) {
-  :root { --hud-reserve: 150px; }
+  :root { --hud-reserve: 200px; }
   #viewport {
     justify-content: flex-start; align-items: flex-start;
     padding-bottom: var(--hud-reserve); scrollbar-width: none;
   }
   #viewport::-webkit-scrollbar { display: none; }
-  #stage { width: min(280vw, calc((100svh - var(--hud-reserve) - 8px) * 16 / 9)); margin: auto 0; }
-  body.fit #stage { width: 100vw; }
+  #stage, .stage { width: min(280vw, calc((100svh - var(--hud-reserve) - 8px) * 16 / 9)); margin: auto 0; }
+  body.fit #stage, body.fit .stage { width: 100vw; }
 }
 
 #bg, #fx, #dark, #glow, #hotspots { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -203,7 +203,7 @@ body[data-held="letter"] #hs-note, body[data-held="sugar"] #hs-coffee { border-c
 }
 #counter b { color: #ffd27a; }
 #status:empty { display: none; }
-#buttons, #hand, #tray, #topRow button { pointer-events: auto; }
+#buttons, #hand, #tray, #topRow button, #rooms { pointer-events: auto; }
 #buttons { display: flex; gap: 6px; }
 #hud button { font: inherit; font-size: 12px; cursor: pointer; padding: 4px 8px; }
 #hand, #tray { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
@@ -262,8 +262,10 @@ body[data-held="letter"] #hs-note, body[data-held="sugar"] #hs-coffee { border-c
   #trayItems { flex-wrap: nowrap; order: 2; width: 100%; }
   #handLabel { flex: 1; }
   #toast { bottom: auto; top: calc(10px + env(safe-area-inset-top)); white-space: normal; width: max-content; max-width: calc(100vw - 20px); text-align: center; }
-  #intro { top: auto; bottom: 130px; right: 10px; left: 10px; max-width: none; }
-  #list { top: auto; bottom: 130px; left: 10px; right: 10px; }
+  #intro { top: auto; bottom: 180px; right: 10px; left: 10px; max-width: none; }
+  #list { top: auto; bottom: 180px; left: 10px; right: 10px; }
+  #rooms { width: 100%; }
+  #rooms button { flex: 1; }
   .portraitOnly { display: inline; }
 }
 /* ---------- 引き出しのクローズアップ ---------- */
@@ -324,7 +326,93 @@ body.dvOpen #toast { z-index: 30; }
   #dvBar { width: calc(100vw - 20px); }
   #dvMsg { font-size: 11px; }
 }
+/* ---------- 部屋切り替え ---------- */
+.stage[hidden] { display: none; }
+#rooms { display: flex; gap: 4px; }
+#rooms button { color: #c9b48e; }
+#rooms button small { font-size: 11px; color: #a99a80; margin-left: .2em; }
+#rooms button[aria-selected="true"] { color: #ffd27a; border-color: #ffd27a; background: rgba(60, 40, 18, .92); }
+#rooms button[aria-selected="true"] small { color: #f3e6c8; }
+#list .lh { color: #ffd27a; margin-top: 4px; border-bottom: 1px solid #6b4a2b; }
+#list .lh:first-child { margin-top: 0; }
+/* 引き出しのトレイは机の部屋だけ */
+body:not([data-room="desk"]) #tray { display: none; }
+
+/* ---------- キッチン・玄関の共通層 ---------- */
+.rbg, .rfx, .rdark, .rglow, .rhs { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rbg { display: block; image-rendering: pixelated; pointer-events: none; }
+.rfx { pointer-events: none; overflow: visible; }
+.rhs { z-index: 5; }
+.rdark { pointer-events: none; background: #1d2246; mix-blend-mode: multiply; opacity: .72; transition: opacity .35s; }
+.stage.lit .rdark { opacity: 0; }
+.rglow { pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity .35s; }
+.stage.lit .rglow { opacity: 1; }
+.stage.flicker .rglow { animation: flicker .5s steps(1); }
+#kGlow { background: radial-gradient(ellipse 20% 26% at 53% 33%, rgba(255,200,120,.34), rgba(255,160,70,.12) 55%, transparent 100%); }
+#gGlow { background: radial-gradient(ellipse 16% 24% at 46.9% 29%, rgba(255,200,120,.4), rgba(255,160,70,.14) 55%, transparent 100%),
+                     radial-gradient(ellipse 30% 30% at 50% 60%, rgba(255,160,70,.08), transparent 100%); }
+
+/* キッチン */
+#kKettle { transform-origin: 50% 100%; }
+#stageKitchen.cut.kettleAway #kKettle { visibility: hidden; }
+#stageKitchen.boiling #kKettle { animation: rattle .18s steps(2) infinite; }
+@keyframes rattle { 50% { transform: translateY(-1.5%) rotate(-1deg); } }
+#kFridgeLight { opacity: 0; transition: opacity .3s; mix-blend-mode: screen; }
+#stageKitchen.fridgeOpen #kFridgeLight { opacity: .32; }
+#kUme { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+#kUme.pop { animation: umePop 1.5s ease-out; }
+@keyframes umePop { 0% { opacity: 0; transform: translateY(30px) scale(.6); } 25% { opacity: 1; transform: translateY(-10px) scale(1.15); } 70% { opacity: 1; transform: translateY(-10px); } 100% { opacity: 0; transform: translateY(-30px); } }
+#kWater { opacity: 0; }
+#stageKitchen.tap #kWater { animation: waterRun 1.6s linear; }
+@keyframes waterRun { 0%, 100% { opacity: 0; } 8%, 88% { opacity: .9; } }
+#kWater rect { animation: none; }
+#kFlame { opacity: 0; transition: opacity .2s; }
+#stageKitchen.flame #kFlame { opacity: 1; animation: flameFlick .25s steps(2) infinite; }
+@keyframes flameFlick { 50% { transform: translateY(-2px); } }
+.kw { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: square; stroke-dasharray: 10 6; opacity: 0; }
+.kSteam { opacity: 0; transition: opacity .8s; }
+.kw.d1 { animation-delay: .8s !important; } .kw.d2 { animation-delay: 1.6s !important; }
+#stageKitchen.hot #kBoil, #stageKitchen.boiling #kBoil, #stageKitchen.cupSteam #kCupSteam { opacity: .85; }
+#stageKitchen.hot #kBoil .kw, #stageKitchen.boiling #kBoil .kw, #stageKitchen.cupSteam #kCupSteam .kw, #kRiceSteam.puff .kw { animation: rise 2.4s linear infinite; }
+#kRiceSteam.puff { animation: puff 2.6s ease-out; }
+@keyframes puff { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+#kPour { opacity: 0; }
+#stageKitchen.pouring #kPour { opacity: 1; }
+#stageKitchen.pouring #kPour path { animation: swirl .4s linear infinite; }
+#stageKitchen.brewed #hs-k-cup, body[data-held="kettle"][data-kettle="empty"] #hs-k-sink,
+body[data-held="kettle"][data-kettle="water"] #hs-k-stove, body[data-held="kettle"][data-kettle="hot"] #hs-k-teapot,
+body[data-held="chawan"] #hs-k-rice, body[data-held="chawanRice"] #hs-k-fridge,
+body[data-held="battery"] #hs-g-clock { border-color: #ffd27a; animation: pulse 1s infinite; }
+#kOnigiri { opacity: 0; transform: translateY(-10px); transition: opacity .5s, transform .5s; }
+#stageKitchen.onigiri #kOnigiri { opacity: 1; transform: none; }
+.leaf { animation: leaf 2.6s ease-in forwards; opacity: 0; }
+@keyframes leaf { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-260px, 260px) rotate(200deg); } }
+.leaf { transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* 玄関 */
+#gSlipA, #gSlipB, #gPlant { transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+#gSlipA { transform-origin: 29% 65%; } #gSlipB { transform-origin: 71% 31%; }
+/* 脱ぎっぱなし（切り抜きできたときだけ）→ 揃えると元の位置へ */
+#stageGenkan.cut:not(.neat) #gSlipA { transform: translate(-7%, 9%) rotate(-17deg); }
+#stageGenkan.cut:not(.neat) #gSlipB { transform: translate(4%, 14%) rotate(23deg); }
+#gPlant { transform-origin: 50% 100%; }
+#gVisitor { opacity: 0; filter: blur(7px); transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.7); transition: opacity 3s, transform 3.6s ease-in; }
+#stageGenkan.visitor #gVisitor { opacity: .78; transform: scale(1); }
+#gWallFace { transform-box: fill-box; transform-origin: 50% 0%; }
+#gSec { opacity: 0; }
+#stageGenkan.wallRun #gSec { opacity: 1; }
+#stageGenkan.rattle .rbg { animation: doorShake .35s steps(3); }
+@keyframes doorShake { 33% { transform: translateX(.08%); } 66% { transform: translateX(-.08%); } }
+#gShoeGap { opacity: 0; transition: opacity .3s; }
+#stageGenkan.shoeOpen #gShoeGap { opacity: 1; }
+#gPuddle { opacity: 0; transition: opacity 1.5s 1s; }
+#stageGenkan.puddle #gPuddle { opacity: .45; }
+.drop { opacity: 0; animation: dropFall .45s ease-in forwards; }
+@keyframes dropFall { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(70px); } }
+
 @media (prefers-reduced-motion: reduce) {
+  .leaf, .drop, #stageKitchen.boiling #kKettle, #stageGenkan.rattle .rbg { animation: none !important; }
+
   #drawerView, #dvFrame { animation: none; }
   .rustle, .wobble, .hop, #clock.dance, #plant.groove { animation: none !important; }
 }
