@@ -589,14 +589,43 @@
     else {
       // 絵が重なる家具だけで前後を決める（重ならない遠くの家具の手前にいるだけで、全家具の手前に差し込まれないように）
       const a = S.layout.actor, ax = Math.round(A.x) - a.anchor[0], ay = Math.round(A.y) - a.anchor[1];
+      const front = [], back = [];
       list.forEach((it, i) => {
         const g = geo(it);
         if (ax >= g.x + g.w || ax + a.frame[0] <= g.x || ay >= g.y + g.h || ay + a.frame[1] <= g.y) return;
-        if (actorInFront(it)) idx = Math.max(idx, i + 1);
+        if (actorInFront(it)) { idx = Math.max(idx, i + 1); front.push(i); } else back.push(i);
       });
+      // 奥の家具が手前の家具より前に並ぶ（例: ランプ y199 < テーブル y200 で、キャラはテーブルの手前かつランプの奥）
+      // ときは 1 か所への差し込みでは両立しない → 絵が重なる組だけ順序を保つトポロジカル順に並べ直す
+      if (back.some((i) => i < idx)) return orderWithActor(list, front, back, idx);
     }
     list.splice(idx, 0, { _actor: true });
     return list;
+  }
+  function orderWithActor(list, front, back, idx) {
+    const n = list.length, K = n, gs = list.map(geo), bs = list.map(blockOf), succ = Array.from({ length: n + 1 }, () => []), indeg = new Array(n + 1).fill(0);
+    const edge = (u, v) => { succ[u].push(v); indeg[v]++; };
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const p = gs[i], q = gs[j];
+      if (!(p.x < q.x + q.w && p.x + p.w > q.x && p.y < q.y + q.h && p.y + p.h > q.y)) continue;
+      // 床の形が等角の軸で離れていればその向き（y だけの並びは横に離れた家具の前後を取り違える）。
+      // 2 軸で逆向きに離れている（斜めに離れた）組は前後が決まらないので縛らない（キャラとの前後で決める）。離れていなければ元の並び
+      const a = bs[i], b = bs[j], dx = b.cx - a.cx, dy = b.cy - a.cy, r = (dx + 2 * dy) / 2, l = (dx - 2 * dy) / 2;
+      const jFront = r >= a.r + b.r || l <= -(a.l + b.l), jBack = r <= -(a.r + b.r) || l >= a.l + b.l;
+      if (jFront && jBack) continue;
+      if (jBack) edge(j, i); else edge(i, j);
+    }
+    front.forEach((i) => edge(i, K)); back.forEach((i) => edge(K, i));
+    // 優先度: 家具は元の並び、キャラは本来の差し込み位置（idx の直前の家具の後ろ）
+    const pri = (u) => (u === K ? idx - 0.5 : u), ready = [], out = [];
+    for (let u = 0; u <= n; u++) if (!indeg[u]) ready.push(u);
+    while (ready.length) {
+      ready.sort((u, v) => pri(u) - pri(v));
+      const u = ready.shift(); out.push(u);
+      for (const v of succ[u]) if (!--indeg[v]) ready.push(v);
+    }
+    if (out.length !== n + 1) { list.splice(idx, 0, { _actor: true }); return list; } // 循環（重なる家具同士の矛盾）は従来どおり手前優先
+    return out.map((u) => (u === K ? { _actor: true } : list[u]));
   }
   // キャラの描画位置（立ち: 足元=アンカー / 座り: 腰=座面）
   function actorGeo() {
