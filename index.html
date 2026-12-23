@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pixel Workbench — いじれる机</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <img id="bg" src="assets/desk.jpg" alt="ドット絵の机。ラジオ、時計、ランプ、引き出し、植物、本、コーヒー、レコードプレーヤー、ノート" draggable="false">
+
+    <!-- 画像の一部を切り出して動かす「スプライト」 -->
+    <div class="sprite" id="plantShadow"></div>
+    <div class="sprite" id="plant"></div>
+    <div class="sprite" id="book"></div>
+    <div class="sprite" id="clock">
+      <svg id="clockHand" viewBox="1118 485 122 160" preserveAspectRatio="none">
+        <line x1="1190" y1="578" x2="1190" y2="538" stroke="#b3262a" stroke-width="5" stroke-linecap="square"/>
+        <rect x="1187" y="569" width="6" height="6" fill="#4a2a10"/>
+      </svg>
+    </div>
+
+    <canvas id="dirt"></canvas>
+
+    <!-- エフェクト層（座標は元画像 2688x1512 px） -->
+    <svg id="fx" viewBox="0 0 2688 1512" preserveAspectRatio="none">
+      <g id="radioGlow">
+        <polygon points="993,598 1068,566 1070,628 995,660" fill="#ffcf70"/>
+      </g>
+      <line id="needle" x1="1000" y1="596" x2="1000" y2="640" stroke="#ff5030" stroke-width="4"/>
+      <g id="sparkles"></g>
+      <g id="drawerG"></g>
+      <g id="steam">
+        <path class="wisp w1" d="M1500 700 q-14 -18 0 -36 q14 -18 0 -36"/>
+        <path class="wisp w2" d="M1520 705 q14 -18 0 -36 q-14 -18 0 -36"/>
+        <path class="wisp w3" d="M1538 700 q-12 -16 0 -32 q12 -16 0 -32"/>
+      </g>
+      <g id="scribbles"></g>
+    </svg>
+
+    <div id="disc"><div id="discInner"></div></div>
+
+    <div id="dark"></div>
+    <div id="glow"></div>
+
+    <div id="hotspots"></div>
+  </div>
+</div>
+
+<div id="hud">
+  <div id="counter">見つけた反応 <b id="nFound">0</b> / <b id="nTotal">0</b></div>
+  <div id="status"></div>
+  <div id="buttons">
+    <button id="hintBtn" type="button" title="さわれる場所を表示">さわれる場所</button>
+    <button id="listBtn" type="button" title="見つけた反応の一覧">一覧</button>
+    <button id="resetBtn" type="button" title="記録を消す">リセット</button>
+  </div>
+</div>
+<div id="list" hidden></div>
+<div id="toast"></div>
+<div id="intro">机のものをタップ・ドラッグしてみてください（音が出ます）</div>
+
+<script src="audio.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

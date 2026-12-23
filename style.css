@@ -1,0 +1,180 @@
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; background: #141a24; color: #f3e6c8;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Hiragino Kaku Gothic ProN", monospace;
+  -webkit-tap-highlight-color: transparent; overscroll-behavior: none;
+}
+
+#viewport {
+  position: fixed; inset: 0; overflow: auto;
+  display: flex; align-items: center; justify-content: center;
+}
+#stage {
+  position: relative; flex: none;
+  width: min(100vw, 177.78vh); aspect-ratio: 16 / 9;
+  user-select: none; -webkit-user-select: none; overflow: hidden;
+}
+/* スマホ縦: 机が画面幅に収まるよう拡大し、横スクロールで部屋全体を見られる */
+@media (orientation: portrait) {
+  #viewport { justify-content: flex-start; }
+  #stage { width: 220vw; }
+}
+
+#bg, #fx, #dark, #glow, #hotspots { position: absolute; inset: 0; width: 100%; height: 100%; }
+#bg { display: block; image-rendering: pixelated; pointer-events: none; }
+#fx { pointer-events: none; overflow: visible; }
+
+/* ---------- スプライト（背景画像の部分切り出し） ---------- */
+.sprite {
+  position: absolute; pointer-events: none;
+  background-image: url("assets/desk.jpg"); background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.plate { position: absolute; pointer-events: none; image-rendering: pixelated; }
+#plant { transform-origin: 50% 100%; }
+#plantShadow {
+  transform-origin: 50% 100%;
+  filter: brightness(0) blur(3px); opacity: 0;
+  transition: opacity .4s;
+}
+body.lamp #plantShadow { opacity: .32; }
+#plantShadow { translate: 30% -14%; scale: 1.12; }
+#clock { transform-origin: 50% 98%; }
+#clockHand { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+body.clockRun #clockHand { display: block; }
+#book { transform-origin: 50% 100%; }
+
+@keyframes rustle {
+  0% { transform: rotate(0); } 15% { transform: rotate(-4deg) skewX(3deg); }
+  35% { transform: rotate(3.5deg) skewX(-3deg); } 55% { transform: rotate(-2deg); }
+  75% { transform: rotate(1deg); } 100% { transform: rotate(0); }
+}
+.rustle { animation: rustle .9s ease-out; }
+@keyframes groove { 0%,100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+#plant.groove:not(.rustle), #plantShadow.groove:not(.rustle) { animation: groove 1.58s ease-in-out infinite; }
+
+@keyframes wobble {
+  0%,100% { transform: rotate(0); } 20% { transform: rotate(-7deg); }
+  45% { transform: rotate(6deg); } 70% { transform: rotate(-3deg); }
+}
+.wobble { animation: wobble .6s ease-out; }
+@keyframes dance {
+  0%,100% { transform: rotate(-5deg) translateY(0); } 25% { transform: rotate(0) translateY(-3%); }
+  50% { transform: rotate(5deg) translateY(0); } 75% { transform: rotate(0) translateY(-3%); }
+}
+#clock.dance:not(.wobble) { animation: dance .79s ease-in-out infinite; }
+
+@keyframes hop {
+  0%,100% { transform: translateY(0); } 30% { transform: translateY(-22%) rotate(-3deg); }
+  60% { transform: translateY(0) rotate(0); } 75% { transform: translateY(-6%); }
+}
+.hop { animation: hop .55s ease-out; }
+
+/* ---------- ラジオ ---------- */
+#dirt { position: absolute; image-rendering: pixelated; pointer-events: none; transition: opacity 1s; }
+#radioGlow { opacity: 0; transition: opacity .5s; mix-blend-mode: screen; }
+#needle { opacity: 0; transition: opacity .4s; }
+body.radioOn #radioGlow { opacity: .35; }
+body.radioOn #needle { opacity: .9; }
+.spark { animation: spark 1.2s ease-out forwards; }
+@keyframes spark { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.6); } }
+
+/* ---------- レコード ---------- */
+#disc { position: absolute; pointer-events: none; opacity: 0; transition: opacity .6s; }
+body.recordOn #disc { opacity: 1; }
+#discInner {
+  position: absolute; left: 0; top: 50%; width: 100%; aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 22%, #f5d7a0 0 3%, transparent 3.5%),
+    conic-gradient(from 0deg, transparent 0 40deg, rgba(255,255,255,.16) 55deg, transparent 70deg,
+      transparent 200deg, rgba(255,255,255,.12) 220deg, transparent 240deg);
+  transform: translateY(-50%) scaleY(.576) rotate(0deg);
+  animation: spin 1.8s linear infinite; animation-play-state: paused;
+}
+body.recordOn #discInner { animation-play-state: running; }
+@keyframes spin {
+  from { transform: translateY(-50%) scaleY(.576) rotate(0deg); }
+  to   { transform: translateY(-50%) scaleY(.576) rotate(360deg); }
+}
+
+/* ---------- 引き出し・湯気・メモ ---------- */
+.wisp { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: square; opacity: 0; stroke-dasharray: 10 6; }
+#steam { opacity: 0; transition: opacity .8s; }
+body.steam #steam { opacity: .35; }
+body.steam.lamp #steam { opacity: 1; }
+body.steam .wisp { animation: rise 2.6s linear infinite; }
+.w2 { animation-delay: .9s !important; } .w3 { animation-delay: 1.7s !important; }
+@keyframes rise {
+  0% { opacity: 0; transform: translateY(0); } 25% { opacity: .8; }
+  100% { opacity: 0; transform: translateY(-110px); }
+}
+.scrib { fill: none; stroke: #2b2b45; stroke-width: 3; stroke-dasharray: 400; stroke-dashoffset: 400; animation: write .8s linear forwards; }
+@keyframes write { to { stroke-dashoffset: 0; } }
+
+/* ---------- 明暗 ---------- */
+#dark {
+  pointer-events: none; background: #1d2246; mix-blend-mode: multiply;
+  opacity: .78; transition: opacity .35s;
+}
+#glow {
+  pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity .35s;
+  background:
+    radial-gradient(ellipse 22% 30% at 50% 33%, rgba(255,196,110,.38), rgba(255,160,70,.14) 55%, transparent 100%),
+    radial-gradient(ellipse 45% 55% at 50% 45%, rgba(255,150,60,.10), transparent 100%);
+}
+body.lamp #dark { opacity: 0; }
+body.lamp #glow { opacity: 1; }
+body.flicker #glow { animation: flicker .5s steps(1); }
+@keyframes flicker { 0% { opacity: .3; } 20% { opacity: 1; } 35% { opacity: .2; } 55% { opacity: 1; } }
+
+/* ---------- ホットスポット ---------- */
+#hotspots { z-index: 5; }
+.hs { position: absolute; cursor: pointer; border: 2px dashed transparent; }
+.hs:hover, body.showHints .hs { border-color: rgba(255, 230, 160, .55); }
+.hs:focus-visible { outline: 3px solid #ffd27a; }
+.hs.drag { touch-action: none; cursor: grab; }
+.hs.drag:active { cursor: grabbing; }
+.hs[hidden] { display: none; }
+body.holding #hs-clock { border-color: #ffd27a; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { border-color: transparent; } }
+
+/* ---------- HUD ---------- */
+#hud {
+  position: fixed; left: 10px; top: 10px; z-index: 10; display: flex; flex-direction: column; gap: 6px;
+  pointer-events: none;
+}
+#counter, #status, #toast, #intro, #list, #hud button {
+  background: rgba(18, 16, 26, .82); border: 2px solid #6b4a2b; box-shadow: 0 0 0 2px #1a120a;
+  padding: 6px 10px; font-size: 14px; color: #f3e6c8;
+}
+#counter b { color: #ffd27a; }
+#status:empty { display: none; }
+#buttons { display: flex; gap: 6px; pointer-events: auto; }
+#hud button { font: inherit; font-size: 12px; cursor: pointer; padding: 4px 8px; }
+#hud button[aria-pressed="true"] { border-color: #ffd27a; }
+#toast {
+  position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 20px); z-index: 11;
+  opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast.chain { border-color: #ffd27a; }
+#intro {
+  position: fixed; right: 10px; top: 10px; z-index: 10; font-size: 12px; max-width: 46vw;
+  transition: opacity .6s; pointer-events: none;
+}
+#intro.gone { opacity: 0; }
+#list {
+  position: fixed; left: 10px; top: 120px; z-index: 12; font-size: 13px; line-height: 1.7;
+  max-height: 60vh; overflow: auto; min-width: 230px;
+}
+#list .no { color: #7b7160; }
+
+@media (orientation: portrait) {
+  #hud { top: auto; bottom: 10px; }
+  #toast { bottom: auto; top: 14px; }
+  #intro { top: auto; bottom: 120px; right: 10px; left: 10px; max-width: none; }
+  #list { top: auto; bottom: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rustle, .wobble, .hop, #clock.dance, #plant.groove { animation: none !important; }
+}
