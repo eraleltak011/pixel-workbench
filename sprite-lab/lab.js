@@ -111,8 +111,16 @@
       }
       if (sp.op === 'rub' && !(sp.rub && sp.rub.need > 0)) w(`${sp.id}: rub.need（こする量）がない → 120`);
     }
+    const byId = Object.fromEntries(scene.sprites.filter((sp) => sp.id).map((sp) => [sp.id, sp]));
     for (const sp of scene.sprites) {
-      for (const d of (sp.drops || [])) if (!ids.has(d.on)) w(`${sp.id}.drops: 置き先 "${d.on}" が zones / sprites にない`);
+      for (const d of (sp.drops || [])) {
+        if (!ids.has(d.on)) w(`${sp.id}.drops: 置き先 "${d.on}" が zones / sprites にない`);
+        for (const [id, f] of Object.entries(d.when || {})) {
+          const t = id === 'self' ? sp : byId[id];
+          if (!t || !t.frames) { w(`${sp.id}.drops(${d.on}).when: "${id}" は frames を持つスプライトではない`); continue; }
+          for (const k of [].concat(f)) if (!(k in t.frames)) w(`${sp.id}.drops(${d.on}).when: "${id}" に frame "${k}" がない`);
+        }
+      }
     }
     for (const [rid, r] of Object.entries(scene.reactions)) {
       for (const k of ['frames']) for (const t of Object.keys(r[k] || {})) if (t !== 'self' && !ids.has(t)) w(`反応 ${rid}: ${k} の "${t}" がない`);
@@ -355,8 +363,17 @@
   }
 
   /* ドラッグ */
+  /* 状態条件 when: { self: "full", cat: ["sleep"] } … 各スプライトの今の frame が一致するときだけ有効 */
+  function whenOk(when, st) {
+    if (!when) return true;
+    return Object.entries(when).every(([id, f]) => {
+      const t = id === 'self' ? st : S.sp[id];
+      return !!t && [].concat(f).includes(t.frame);
+    });
+  }
   function dropTargets(st) {
-    return (st.def.drops || []).map((d) => ({ d, t: S.sp[d.on] })).filter((x) => x.t && !x.t.hidden);
+    return (st.def.drops || []).filter((d) => whenOk(d.when, st))
+      .map((d) => ({ d, t: S.sp[d.on] })).filter((x) => x.t && !x.t.hidden);
   }
   function startDrag(st) {
     st.el.classList.remove('glide');
@@ -716,7 +733,7 @@
       const st = S.sp[d.id];
       const img = d.frames ? Object.entries(d.frames).map(([k, v]) => `${esc(k)}: ${esc(v)}`).join('<br>') : esc(d.src);
       const r = d.op === 'drag'
-        ? (d.drops || []).map((x) => `${x.on} → ${x.reaction}`).concat(d.else && d.else.reaction ? [`それ以外 → ${d.else.reaction}`] : []).concat(d.tap ? [`タップ → ${[].concat(d.tap).join(' / ')}`] : []).join('<br>')
+        ? (d.drops || []).map((x) => `${x.on}${x.when ? `（${Object.entries(x.when).map(([k, v]) => `${k}=${[].concat(v).join('|')}`).join(', ')} のとき）` : ''} → ${x.reaction}`).concat(d.else && d.else.reaction ? [`それ以外 → ${d.else.reaction}`] : []).concat(d.tap ? [`タップ → ${[].concat(d.tap).join(' / ')}`] : []).join('<br>')
         : [].concat(d.reaction || []).join(' / ');
       return `<tr><td><code>${esc(d.id)}</code><br>${esc(d.label || '')}</td><td><code>${img}</code></td>
         <td>${d.pos.join(', ')}<br><small>今 ${Math.round(st.x)}, ${Math.round(st.y)}</small></td><td>${d.size.join('×')}</td>

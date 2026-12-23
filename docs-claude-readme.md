@@ -267,7 +267,7 @@ screenshots/    ヘッドレス Chrome で撮った確認用スクリーンシ�
 | `hit` | 当たり判定の矩形 `[x, y, w, h]`。スプライト左上からの相対で、見た目より大きくしてもかまいません |
 | `op` | 操作の種類: `tap` / `drag` / `rub`（こする）/ `static` |
 | `reaction` | 反応 id。配列にするとタップのたびに順番に切り替わります |
-| `drops` / `else` | drag の置き先（zone か他のスプライト）、置いたときの反応、吸着（`snap: "top"/"center"/[x,y]`）。どこにも当たらなかったときの処理（`floor` / `return` / `stay`） |
+| `drops` / `else` | drag の置き先（zone か他のスプライト）、置いたときの反応、吸着（`snap: "top"/"center"/[x,y]`）。どこにも当たらなかったときの処理（`floor` / `return` / `stay`）。`when: { "self": "full" }` で状態条件（そのスプライトの今の frame が一致するときだけ置き先として有効、外れたら `else` 扱い。値は配列も可） |
 | `rub` | こする量 `need`、途中で出るパーティクル、`fade`（こするほど薄くなる）、`repeat` |
 | `tap` | drag / rub のスプライトをタップしたときの反応（任意） |
 

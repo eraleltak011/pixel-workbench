@@ -36,8 +36,8 @@
     { "id": "bucket", "label": "手おけ", "frames": { "empty": "sprites/bucket-empty.svg", "full": "sprites/bucket-full.svg" }, "frame": "empty",
       "pos": [30, 80], "size": [16, 12], "z": 85, "hit": [-2, -2, 20, 16], "op": "drag",
       "drops": [
-        { "on": "tub", "reaction": "bucket_fill", "snap": "top", "sink": 3, "z": 41 },
-        { "on": "drainZone", "reaction": "bucket_pour" }
+        { "on": "tub", "when": { "self": "empty" }, "reaction": "bucket_fill", "snap": "top", "sink": 3, "z": 41 },
+        { "on": "drainZone", "when": { "self": "full" }, "reaction": "bucket_pour" }
       ],
       "else": { "mode": "floor", "reaction": "bucket_put" } },
     { "id": "soap", "label": "石けん", "src": "sprites/soap.svg", "pos": [128, 94], "size": [12, 7], "z": 95,
