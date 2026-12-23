@@ -1,0 +1,120 @@
+{
+ "default": {
+  "radius": [
+   6,
+   3
+  ],
+  "walkablePx": 35884,
+  "start": [
+   330,
+   222
+  ],
+  "problems": [],
+  "reachablePx": 35875,
+  "isolatedPx": 9,
+  "isolatedBox": [
+   177,
+   189,
+   193,
+   197
+  ],
+  "pass": true,
+  "items": {
+   "table": {
+    "approachPx": 3337,
+    "reachablePx": 3328,
+    "bottleneck": 22.36,
+    "goal": [
+     263,
+     221
+    ],
+    "pinch": [
+     263,
+     221
+    ]
+   },
+   "chair": {
+    "approachPx": 1328,
+    "reachablePx": 1319,
+    "bottleneck": 13.89,
+    "goal": [
+     131,
+     192
+    ],
+    "pinch": [
+     131,
+     192
+    ]
+   },
+   "lamp": {
+    "approachPx": 513,
+    "reachablePx": 513,
+    "bottleneck": 14.04,
+    "goal": [
+     262,
+     154
+    ],
+    "pinch": [
+     262,
+     154
+    ]
+   }
+  }
+ },
+ "alt": {
+  "radius": [
+   6,
+   3
+  ],
+  "walkablePx": 35902,
+  "start": [
+   236,
+   214
+  ],
+  "problems": [],
+  "reachablePx": 35902,
+  "isolatedPx": 0,
+  "pass": true,
+  "items": {
+   "table": {
+    "approachPx": 3551,
+    "reachablePx": 3551,
+    "bottleneck": 22.36,
+    "goal": [
+     269,
+     233
+    ],
+    "pinch": [
+     269,
+     233
+    ]
+   },
+   "chair": {
+    "approachPx": 927,
+    "reachablePx": 927,
+    "bottleneck": 12.53,
+    "goal": [
+     394,
+     214
+    ],
+    "pinch": [
+     394,
+     214
+    ]
+   },
+   "lamp": {
+    "approachPx": 1028,
+    "reachablePx": 1028,
+    "bottleneck": 14.04,
+    "goal": [
+     90,
+     211
+    ],
+    "pinch": [
+     90,
+     211
+    ]
+   }
+  }
+ }
+}
