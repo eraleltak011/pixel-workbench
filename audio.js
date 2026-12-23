@@ -1,9 +1,60 @@
-// Pixel Workbench — WebAudio 合成のみ（外部音源なし）
+// Pixel Workbench — WebAudio 合成 ＋ 一部ファイル音（assets/sfx/、sfx-skill で合成した WAV）
 // AudioContext は最初のユーザー操作で SND.init() されるまで作らない（自動再生しない）。
+// ファイル音が読めない（file:// で開いた・404・デコード失敗・未対応ブラウザ）ときは従来の合成音で鳴らす。
 'use strict';
 
 const SND = (() => {
   let ctx = null, master, noiseBuf;
+
+  // ---------- ファイル音（ランプ・引き出し・コーヒー） ----------
+  // gain は既存の合成音と同じ聞こえ方になるよう、同じ master→compressor を通した RMS で合わせた値
+  const FILE_SFX = {
+    lamp:   { urls: ['assets/sfx/lamp_click_01.wav', 'assets/sfx/lamp_click_02.wav'], gain: 0.50 },
+    drawer: { urls: ['assets/sfx/drawer_slide_01.wav', 'assets/sfx/drawer_slide_02.wav'], gain: 0.28 },
+    tink:   { urls: ['assets/sfx/coffee_tink_01.wav', 'assets/sfx/coffee_tink_02.wav'], gain: 0.18 },
+  };
+  const fileBufs = {}; // key -> AudioBuffer[]（読めたものだけ）
+  const fileTurn = {}; // key -> 次に鳴らすバリアント番号（交互）
+  // AudioBuffer はコンテキストに依存しないので、ページ読み込み時に OfflineAudioContext でデコードしておく
+  // （ユーザー操作前でも音は出ない。最初のタップから即ファイル音で鳴らせる）
+  function preloadFiles() {
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OAC || !window.fetch) return;
+    let dec;
+    try { dec = new OAC(1, 1, 48000); } catch (e) { return; }
+    Object.entries(FILE_SFX).forEach(([key, def]) => {
+      def.urls.forEach((url, i) => {
+        fetch(url)
+          .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+          .then(ab => new Promise((res, rej) => {
+            const p = dec.decodeAudioData(ab, res, rej); // 旧 Safari はコールバック形式のみ
+            if (p && p.catch) p.catch(rej);
+          }))
+          .then(buf => { (fileBufs[key] = fileBufs[key] || [])[i] = buf; })
+          .catch(() => { /* 合成音にフォールバック */ });
+      });
+    });
+  }
+  preloadFiles();
+
+  // 鳴らせたら true。バッファが無ければ false（呼び出し側で合成音へ）
+  function playFile(key, o = {}) {
+    if (!ctx) return false;
+    const bufs = (fileBufs[key] || []).filter(Boolean);
+    if (!bufs.length) return false;
+    const n = fileTurn[key] || 0;
+    fileTurn[key] = n + 1;
+    const { rate = 1, vol = 1, t = ctx.currentTime } = o;
+    try {
+      const s = ctx.createBufferSource(), g = ctx.createGain();
+      s.buffer = bufs[n % bufs.length];
+      s.playbackRate.value = rate;
+      g.gain.value = FILE_SFX[key].gain * vol;
+      s.connect(g).connect(master);
+      s.start(t);
+      return true;
+    } catch (e) { return false; }
+  }
   // ラジオ系
   let radioBus, radioFilter, radioPower, noiseG, musicG, staticLoop;
   // こすり音
@@ -94,13 +145,29 @@ const SND = (() => {
       tone(on ? 950 : 650, t + 0.012, 0.05, { type: 'square', vol: 0.08 });
       if (on) tone(120, t + 0.05, 0.6, { vol: 0.03, a: 0.08 }); // 電球のうなり
     },
+    // ランプのスイッチ: ファイル音（消灯は少し低く再生して点灯と区別）＋点灯時は電球のうなり（合成）
+    lamp(on) {
+      if (!ok()) return;
+      if (!playFile('lamp', on ? {} : { rate: 0.82, vol: 0.45 })) { sfx.switchClick(on); return; }
+      if (on) tone(120, now() + 0.05, 0.6, { vol: 0.03, a: 0.08 });
+    },
     drawer(open) {
+      if (!ok()) return;
+      if (playFile('drawer', { rate: open ? 1 : 1.08 })) return;
+      sfx.drawerSynth(open);
+    },
+    drawerSynth(open) {
       if (!ok()) return; const t = now();
       noise(t, 0.32, { type: 'lowpass', f: open ? 300 : 900, f2: open ? 900 : 300, q: 3, vol: 0.35, a: 0.05 });
       tone(open ? 95 : 70, t + 0.3, 0.14, { f2: 45, vol: 0.35 });
       noise(t + 0.3, 0.05, { f: 600, vol: 0.2 });
     },
     clink() {
+      if (!ok()) return;
+      if (playFile('tink')) return;
+      sfx.clinkSynth();
+    },
+    clinkSynth() {
       if (!ok()) return; const t = now();
       tone(2637, t, 0.5, { vol: 0.08 }); tone(3951, t, 0.3, { vol: 0.04 }); tone(5274, t + 0.01, 0.2, { vol: 0.02 });
     },
@@ -294,5 +361,10 @@ const SND = (() => {
   }
   function setClock(on) { st.clockOn = on; }
 
-  return { init, sfx, setRadio, setScrub, setRecord, setClock, STATIONS, STATION_POS };
+  // 確認用: 読み込めたファイル音の数（例 {lamp:2, drawer:2, tink:2}。0 なら合成音で鳴る）
+  function fileStatus() {
+    const o = {}; Object.keys(FILE_SFX).forEach(k => { o[k] = (fileBufs[k] || []).filter(Boolean).length; }); return o;
+  }
+
+  return { init, sfx, fileStatus, setRadio, setScrub, setRecord, setClock, STATIONS, STATION_POS };
 })();

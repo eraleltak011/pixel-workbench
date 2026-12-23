@@ -5,7 +5,8 @@ skill-vault の `reviews/claude-second-review.md` §6「いじれるドット部
 ストーリー・目標・失敗はありません。机の物をさわって「見つけた反応 n / N」を集めるだけです。
 
 - 素の HTML / CSS / JS。外部依存・CDN・ビルドなし
-- 音は WebAudio の合成のみ（音源ファイルなし）。最初のタップ / キー入力で AudioContext を開始するので、自動再生はしません
+- 音は WebAudio の合成が基本。ランプのスイッチ・引き出しの開閉・コーヒーのチン音だけ `assets/sfx/` の WAV を鳴らす（出典は下記「音素材」）。
+  WAV が読めないとき（file:// で開いた・404 など）は従来の合成音で鳴る。最初のタップ / キー入力で AudioContext を開始するので、自動再生はしません
 - 背景: `assets/desk.jpg`（`~/workspace/shiro-work/inbox/desk-gemini-01.jpg` のコピー、2688×1512）
 
 ## 起動
@@ -106,11 +107,35 @@ HUD: 「さわれる場所」= 枠表示（ダイヤルだけ水色枠）、「�
 index.html      画面構成（背景・スプライト・エフェクトSVG・明暗レイヤ・HUD）
 style.css       レイアウト（16:9 フィット / スマホ縦は高さいっぱい・最大 280vw に拡大してスワイプでパン）とアニメーション
 main.js         ホットスポット、状態、相互作用、連鎖、切り抜き、発見記録
-audio.js        WebAudio 合成（効果音、ラジオ3局、オルゴール、こすり音、スケジューラ）
+audio.js        WebAudio 合成（効果音、ラジオ3局、オルゴール、こすり音、スケジューラ）＋ assets/sfx/ のファイル音再生（失敗時は合成音）
 assets/desk.jpg 背景（Gemini 生成の机ドット絵のコピー）
 assets/drawer.jpg 引き出しクローズアップ（~/workspace/shiro-work/inbox/drawer-gemini-01.jpg のコピー、2688×1512）
+assets/sfx/     効果音 WAV 6本（ランプ・引き出し・コーヒー各 2バリアント。下記「音素材」）
 screenshots/    ヘッドレス Chrome で撮った確認用スクリーンショット
 ```
+
+## 音素材
+
+`assets/sfx/` の WAV はすべて **sfx-skill の試運転で合成したもの**（サンプル・楽器音源・第三者の素材は不使用）。
+コピー元は `~/skill-vault-cache/sfx-trial-out/render_1/master/`。生成設定は 1つ上の `sfx-trial-out/project.json`
+（"Pixel Workbench desk trial"、schema `sound-effects/1`、"Synthesis-only trial under isolation. No samples, no instruments, no surge."）。
+コピー後の SHA-256 が `render_1/files.json` の値と一致することを確認済み。
+
+| ファイル | recipe（project.json） | 長さ | 使う場所 |
+|---|---|---|---|
+| lamp_click_01.wav / 02 | ui.hover（base_hz 1800, brightness 0.7, length 0.06） | 0.058 / 0.055 s | ランプのタップ（点灯は等速、消灯は 0.82 倍速・音量 0.45 倍で低く小さく）。点灯時の電球のうなりは合成のまま重ねる |
+| drawer_slide_01.wav / 02 | impact.swing（length 0.7, peak_hz 420, tone 1.2） | 0.70 / 0.73 s | 引き出しの開閉（閉めるときは 1.08 倍速）、「戻す」 |
+| coffee_tink_01.wav / 02 | impact.glass_tink（base_hz 3200, hardness 0.7） | 0.20 / 0.20 s | コーヒーのタップ（チン音。湯気の音は合成のまま） |
+
+いずれも 48 kHz / 24-bit / モノラル。sfx-skill 側で -12.1 LUFS 付近にそろえてマスタリング済み。
+
+- **バリアント**: 鳴らすたびに 01 → 02 → 01 … と交互に再生
+- **読み込み**: ページ読み込み時に `OfflineAudioContext` でデコードしておき（音は出ない）、最初のタップからファイル音で鳴らす
+- **フォールバック**: fetch／デコードに失敗したキーは合成音（`sfx.switchClick` / `sfx.drawerSynth` / `sfx.clinkSynth`）で鳴る。
+  ラジオの電源スイッチは従来どおり合成音。読み込み状況はコンソールで `SND.fileStatus()`（例 `{lamp:2, drawer:2, tink:2}`、0 なら合成音）
+- **音量**: `audio.js` の `FILE_SFX[*].gain`（ランプ 0.50 / 引き出し 0.28 / コーヒー 0.18）。ヘッドレス Chrome の OfflineAudioContext で、合成音とファイル音を
+  同じ master → compressor 経路でレンダリングし、50 ms 窓の最大 RMS をそろえた（差: ランプ点灯 0.0 dB、消灯 +0.6 dB、コーヒー 0.0 dB、引き出し −1.1 dB。
+  引き出しは音が長い分、全体のエネルギーは合成音より約 +5 dB）。耳での確認はまだ
 
 スクリーンショット: 01 初期（消灯）/ 02 点灯＋鍵・手紙・角砂糖の連鎖後 / 03 電池を持っている状態（手の欄・トレイ）/
 04 スマホ縦 390×844 / 05 消灯時の減光（点灯→消灯後）/ 06 スマホ縦で引き出しトレイ / 07 スマホ縦「全体」表示 /
@@ -137,6 +162,7 @@ screenshots/    ヘッドレス Chrome で撮った確認用スクリーンシ�
 - 引き出しの中身（机の上の小さい表示）・本の秘密のページ・封筒・角砂糖は SVG の平面図形（ドット素材差分ではない）
 - 引き出しの中は元絵では小さく、机の上で直接タップすると道具 1つあたりの当たりは狭い（デスクトップ幅 1440 で約 18px）。トレイのボタンで補っている
 - 音は**ヘッドレス Chrome で動作（エラーなし）を確認しただけで、実際に耳で聴いた確認はしていません**。音量バランスは要調整の可能性あり
+  （ファイル音 3種は数値で合成音とそろえたが、聴感は未確認。file:// で開くと fetch できないのでファイル音は鳴らず合成音になる）
 - スクリーンショットはヘッドレス Chrome に DevTools Protocol で実際のマウス / タッチ入力（Input.dispatchMouseEvent / dispatchTouchEvent）を送って状態を作り撮影。実機タッチでの操作感は未確認
 - 切り抜きはマスクが粗く、揺れたときに縁や、元の物の名残（上の画素で埋めた筋）が少し見えることがある。正式には nb3-scene-craft 系の「クリーンプレート＋プロップ分離」画像に差し替える想定
 - file:// で開くと切り抜きが無効（矩形のまま揺れる）

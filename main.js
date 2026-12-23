@@ -243,7 +243,7 @@ function nearestStation() {
 onTap('lamp', () => {
   S.lamp = !S.lamp;
   body.classList.toggle('lamp', S.lamp);
-  SND.sfx.switchClick(S.lamp);
+  SND.sfx.lamp(S.lamp);
   if (S.lamp) { replay(body, 'flicker'); discover('lamp'); checkSteamChain(); }
 });
 body.addEventListener('animationend', e => { if (e.target === $('glow')) body.classList.remove('flicker'); });
