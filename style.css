@@ -180,6 +180,9 @@ body.flicker #glow { animation: flicker .5s steps(1); }
 .hs:focus-visible { outline: 3px solid #ffd27a; }
 .hs.drag { touch-action: none; cursor: grab; }
 .hs.drag:active { cursor: grabbing; }
+/* 冷蔵庫: 横ドラッグで扉を開く。縦スワイプはスクロール（パン）のまま */
+.hs.fridge { touch-action: pan-y; cursor: grab; }
+.hs.fridge.grabbing { cursor: grabbing; }
 .hs[hidden] { display: none; }
 /* ダイヤルは筐体と別の操作部: 横ドラッグのカーソル、ヒント表示では色を変える */
 .hs.dial { cursor: ew-resize; }
@@ -357,8 +360,13 @@ body:not([data-room="desk"]) #tray { display: none; }
 #stageKitchen.cut.kettleAway #kKettle { visibility: hidden; }
 #stageKitchen.boiling #kKettle { animation: rattle .18s steps(2) infinite; }
 @keyframes rattle { 50% { transform: translateY(-1.5%) rotate(-1deg); } }
-#kFridgeLight { opacity: 0; transition: opacity .3s; mix-blend-mode: screen; }
-#stageKitchen.fridgeOpen #kFridgeLight { opacity: .32; }
+#kFridgeOpen { position: absolute; pointer-events: none; image-rendering: pixelated; }
+#kFridgeOpen[hidden] { display: none; }
+/* 庫内灯が床と周りにこぼれる光（消灯時だけ。減光レイヤより上） */
+#kFridgeGlow { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(ellipse 7% 7% at 36% 76%, rgba(190,225,255,.22), transparent 100%),
+              radial-gradient(ellipse 9% 15% at 33.5% 66%, rgba(190,225,255,.14), transparent 100%); }
+#stageKitchen.fridgeOpen:not(.lit) #kFridgeGlow { opacity: 1; }
 #kUme { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
 #kUme.pop { animation: umePop 1.5s ease-out; }
 @keyframes umePop { 0% { opacity: 0; transform: translateY(30px) scale(.6); } 25% { opacity: 1; transform: translateY(-10px) scale(1.15); } 70% { opacity: 1; transform: translateY(-10px); } 100% { opacity: 0; transform: translateY(-30px); } }

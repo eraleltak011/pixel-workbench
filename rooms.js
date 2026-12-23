@@ -17,7 +17,7 @@ const G = { light: false, neat: false, wallRun: false, visiting: false };
 // ---------------------------------------------------------------- ホットスポット
 // [id, left, top, width, height, ラベル]（後ろの行ほど上に重なる）
 buildHotspots($('hotspotsKitchen'), [
-  ['k-fridge', 26.98, 47.96, 8.93, 26.92, '冷蔵庫'],
+  ['k-fridge', 26.98, 47.96, 8.93, 26.92, '冷蔵庫（タップで開閉・扉を横にドラッグで好きな角度に・キーボードは ← →）', 'fridge'],
   ['k-window', 33.77, 23.46, 11.26, 24.84, '窓'],
   ['k-light', 50.66, 20.36, 4.46, 12.77, '吊り照明'],
   ['k-shelf', 56.48, 26.92, 11.84, 19.32, '棚（器と茶碗）'],
@@ -172,6 +172,7 @@ onTap('k-light', () => {
   K.light = !K.light;
   KST.classList.toggle('lit', K.light);
   SND.sfx.switchClick(K.light);
+  if (K.fridgeOpen) drawFridge(FD_CV, fdDeg); // 扉と縁の明るさを部屋の明かりに合わせる
   if (K.light) { replay(KST, 'flicker'); discover('kLight'); }
 });
 KST.addEventListener('animationend', e => { if (e.target.id === 'kGlow') KST.classList.remove('flicker'); });
@@ -189,16 +190,203 @@ onTap('k-window', () => {
   }
 });
 
-function setFridge(open) {
+// ---------------------------------------------------------------- 冷蔵庫の下段扉（開いた状態をドット絵で描く）
+// 背景の扉（閉）はそのまま。開くと、扉の位置に庫内（棚・梅干しの壺など）を、ちょうつがい（右端）から手前に開いた扉の内側を描く。
+// 元画像 px 座標で形を決め、FD_P px = 1 ドットの小さなキャンバスに塗って拡大表示（画像を読まないので file:// でも動く）
+const FD_P = 4, FD_X = 812, FD_Y = 852, FD_N = 72;           // 288×288 px の範囲
+const FD_DOOR = [[822, 922], [966, 878], [966, 1086], [822, 1129]]; // 下段扉の外形（左上・右上・右下・左下）
+const FD_OPEN = [[830, 926], [957, 887], [957, 1077], [830, 1117]]; // 庫内の開口部（扉の内側の縁ぶん内寄せ）
+const FD_DEPTH = [-66, -23];                                 // 奥行き方向（側面の上辺の向き）
+const FD_T = [-144, 44], FD_NV = [100, 32];                  // 扉の幅方向（閉: ちょうつがい→取っ手側）と手前方向
+const FD_VIEW = [100, 147];                                  // 見る向き（側面・正面の見かけの幅の比）
+function drawFridge(cv, deg) {
+  const c = cv.getContext('2d'), im = c.createImageData(FD_N, FD_N), d = im.data;
+  const door = new Uint8Array(FD_N * FD_N);
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const inPoly = (x, y, p) => { let r = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const [xi, yi] = p[i], [xj, yj] = p[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) r = !r; } return r; };
+  // 多角形を塗る（clip を渡すとその内側だけ）。mark=1 は扉（外側に輪郭線を付ける）、mark=2 は本体の縁。
+  // mark 付きの画素は消灯時に減光レイヤ（.rdark）と同じ色まで暗くする。庫内は庫内灯で明るいまま（キャンバスは .rdark より上）
+  const fill = (p, col, clip, mark) => { const [r, g, b] = hex(col);
+    for (let j = 0; j < FD_N; j++) for (let i = 0; i < FD_N; i++) {
+      const x = FD_X + (i + .5) * FD_P, y = FD_Y + (j + .5) * FD_P;
+      if (!inPoly(x, y, p) || (clip && !inPoly(x, y, clip))) continue;
+      const k = (j * FD_N + i) * 4; d[k] = r; d[k + 1] = g; d[k + 2] = b; d[k + 3] = 255; door[j * FD_N + i] = mark || 0;
+    } };
+  const add = (a, b, s = 1) => [a[0] + b[0] * s, a[1] + b[1] * s];
+  const rect = (x, y, w, h, col, clip) => fill([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], col, clip);
+  const O = FD_OPEN, IN = O;
+  // 枠（本体の前縁）→ 庫内
+  fill(FD_DOOR, '#c9b07c', null, 2);
+  fill([[822, 922], [966, 878], [966, 889], [822, 933]], '#e6cf98', null, 2);  // 上の縁（明るい）
+  fill([[956, 884], [966, 880], [966, 1086], [956, 1089]], '#d9bf88', null, 2); // 右の縁
+  fill([[822, 1117], [966, 1074], [966, 1086], [822, 1129]], '#9c8459', null, 2); // 下の縁（影）
+  fill(O, '#eaf2ee');                                                           // 奥の壁
+  fill([O[1], O[2], add(O[2], FD_DEPTH), add(O[1], FD_DEPTH)], '#c4d3cf', IN);  // 右の内壁
+  fill([O[3], O[2], add(O[2], FD_DEPTH), add(O[3], FD_DEPTH)], '#b3c4c0', IN);  // 床
+  fill([O[0], O[1], add(O[1], [0, 10]), add(O[0], [0, 10])], '#a7b8b5', IN);    // 開口部の上の影
+  fill([O[0], add(O[0], [8, -2]), add(O[3], [8, -2]), O[3]], '#c9d6d2', IN);    // 左端の影
+  rect(938, 892, 10, 6, '#fffbe0', IN);                                         // 庫内灯
+  // 棚（ガラス）: 前縁の高さ h（開口部の上から）
+  const shelfY = (x, h, k = .5) => O[0][1] + h + (O[1][1] - O[0][1]) / (O[1][0] - O[0][0]) * (x - k * FD_DEPTH[0] - O[0][0]) + k * FD_DEPTH[1];
+  const shelf = h => {
+    const f1 = [O[0][0], O[0][1] + h], f2 = [O[1][0], O[1][1] + h];
+    fill([f1, f2, add(f2, FD_DEPTH), add(f1, FD_DEPTH)], '#d6e7ea', IN);
+    fill([f1, f2, add(f2, [0, 5]), add(f1, [0, 5])], '#8fa9ad', IN);
+  };
+  // 下から順に塗る（上の棚が下の段の物の頭を隠す）
+  // 下段: 野菜室のケース
+  { const b1 = [O[3][0], O[3][1] - 34], b2 = [O[2][0], O[2][1] - 34];
+    rect(846, shelfY(846, 170, .5) - 12, 16, 16, '#d24a3a', IN); rect(868, shelfY(868, 170, .5) - 18, 26, 20, '#7fb04a', IN);
+    fill([b1, b2, O[2], O[3]], '#cfe2e2', IN); fill([b1, b2, add(b2, [0, 5]), add(b1, [0, 5])], '#97b3b5', IN); }
+  shelf(136);
+  // 中段: 牛乳パック、卵、瓶
+  { const y = shelfY(850, 136, .6);
+    rect(838, y - 40, 22, 40, '#f4f4ee', IN); rect(838, y - 28, 22, 11, '#4a7bc0', IN);
+    const y2 = shelfY(900, 136, .5);
+    for (let e = 0; e < 3; e++) rect(878 + e * 14, y2 - 12 - e * 4, 10, 12, '#f3e3c3', IN);
+    const y3 = shelfY(938, 136, .4);
+    rect(928, y3 - 26, 12, 26, '#5d8f4f', IN); rect(930, y3 - 32, 8, 7, '#e9d9a6', IN); }
+  shelf(76);
+  // 上段: 梅干しの壺（index.html の #kUme と同じ形・位置）、小鉢
+  { const y = shelfY(866, 76);
+    rect(850, y - 26, 34, 26, '#f1e9dc', IN); rect(846, y - 33, 42, 8, '#b3262a', IN); rect(856, y - 19, 8, 8, '#c43a3a', IN); rect(868, y - 15, 8, 8, '#d24848', IN);
+    const y2 = shelfY(912, 76, .6);
+    rect(898, y2 - 12, 30, 12, '#3f5f8f', IN); rect(902, y2 - 16, 22, 5, '#e48a3a', IN); }
+  // 扉（ちょうつがい = 右端。deg は開いた角度）
+  if (deg > 0) {
+    const th = deg * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+    const v = [FD_T[0] * cs + FD_NV[0] * sn, FD_T[1] * cs + FD_NV[1] * sn];  // ちょうつがい→取っ手側
+    const nOut = [-sn, cs];                                                    // 外側の面の向き（t, n 成分）
+    const vis = ([a, b]) => a * FD_VIEW[0] + b * FD_VIEW[1] > 0;
+    const T = [(FD_T[0] * nOut[0] + FD_NV[0] * nOut[1]) * .08, (FD_T[1] * nOut[0] + FD_NV[1] * nOut[1]) * .08];
+    const A = [966, 878], B = [966, 1086];
+    const at = (base, u, w) => add(add(base, [(B[0] - A[0]) * w, (B[1] - A[1]) * w]), v, u);
+    const q = (base, u0, w0, u1, w1, col) => fill([at(base, u0, w0), at(base, u1, w0), at(base, u1, w1), at(base, u0, w1)], col, null, 1);
+    const Ao = add(A, T);
+    if (vis([cs, sn])) fill([add(A, v), add(B, v), add(add(B, v), T), add(add(A, v), T)], '#e8cc96', null, 1); // 取っ手側の厚み
+    if (vis([-nOut[0], -nOut[1]])) {           // 内側の面: パッキン・ドアポケット・瓶
+      q(A, 0, 0, 1, 1, '#8b857a'); q(A, .07, .04, .93, .96, '#e9dcb8');
+      q(A, .14, .14, .84, .3, '#d9cba4'); q(A, .2, .1, .3, .3, '#4a2a1a'); q(A, .21, .06, .29, .1, '#b3262a');
+      q(A, .38, .16, .5, .3, '#5d8f4f'); q(A, .6, .12, .72, .3, '#e9d9a6');
+      q(A, .12, .28, .88, .36, '#cfe2e2'); q(A, .12, .34, .88, .37, '#97b3b5');
+      q(A, .2, .5, .44, .66, '#f4f4ee'); q(A, .2, .56, .44, .6, '#4a7bc0'); q(A, .52, .54, .62, .66, '#f2c94c');
+      q(A, .12, .62, .88, .7, '#cfe2e2'); q(A, .12, .68, .88, .71, '#97b3b5');
+      q(A, .12, .86, .88, .92, '#cfe2e2');
+    }
+    if (vis(nOut)) {                            // 外側の面（開きかけのときだけ見える）: 取っ手
+      q(Ao, 0, 0, 1, 1, '#c9b07c'); q(Ao, .9, 0, 1, 1, '#e6cf98'); q(Ao, .72, .12, .78, .48, '#464144');
+    }
+    fill([A, add(A, v), add(add(A, v), T), Ao], '#f0dca6', null, 1);            // 上の厚み（上から見える）
+    // 扉のまわりに 1 ドットの輪郭線
+    const [r, g, b] = hex('#2e2420'), outline = new Uint8Array(FD_N * FD_N);
+    for (let j = 0; j < FD_N; j++) for (let i = 0; i < FD_N; i++) {
+      if (door[j * FD_N + i] === 1) continue;
+      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([di, dj]) => { const x = i + di, y = j + dj; return x >= 0 && y >= 0 && x < FD_N && y < FD_N && door[y * FD_N + x] === 1; });
+      if (nb) { const k = (j * FD_N + i) * 4; d[k] = r; d[k + 1] = g; d[k + 2] = b; d[k + 3] = 255; outline[j * FD_N + i] = 1; }
+    }
+    for (let i = 0; i < outline.length; i++) if (outline[i]) door[i] = 1;
+  }
+  if (!K.light) { // .rdark: #1d2246 を multiply・不透明度 .72 と同じ計算
+    const dk = hex('#1d2246').map(v => .28 + .72 * v / 255);
+    for (let i = 0; i < door.length; i++) if (door[i]) for (let ch = 0; ch < 3; ch++) d[i * 4 + ch] *= dk[ch];
+  }
+  c.putImageData(im, 0, 0);
+}
+const FD_CV = $('kFridgeOpen');
+FD_CV.width = FD_CV.height = FD_N;
+placeBox(FD_CV, FD_X, FD_Y, FD_N * FD_P, FD_N * FD_P);
+let fdTimer = 0, fdDeg = 0;
+const fdDraw = deg => { fdDeg = deg; drawFridge(FD_CV, deg); };
+function showFridge(open) { // 開: 45° → 100°、閉: 45° → 非表示（2コマ）
+  clearTimeout(fdTimer);
+  const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (open) {
+    FD_CV.hidden = false; fdDraw(quick ? 100 : 45);
+    if (!quick) fdTimer = setTimeout(() => fdDraw(100), 90);
+  } else if (quick) FD_CV.hidden = true;
+  else { fdDraw(45); fdTimer = setTimeout(() => { FD_CV.hidden = true; }, 90); }
+}
+
+function markFridge(open) { // 状態・クラス・音だけ（描画は呼び出し側）
   K.fridgeOpen = open;
   KST.classList.toggle('fridgeOpen', open);
   SND.sfx.fridge(open);
+  if (open) discover('kFridge');
 }
-onTap('k-fridge', () => {
+function setFridge(open) {
+  markFridge(open);
+  showFridge(open);
+}
+let fdDragEnd = -1e9;
+onTap('k-fridge', e => {
+  if (e.type === 'click' && performance.now() - fdDragEnd < 400) return; // ドラッグ直後の click は無視
   if (S.held === 'chawanRice') { makeOnigiri(); return; }
   setFridge(!K.fridgeOpen);
-  if (K.fridgeOpen) discover('kFridge');
 });
+
+// ---- 扉をドラッグで開ける（ちょうつがい = 右端。取っ手側の見かけの x がポインタに付いてくる）
+// 取っ手側の x（元画像 px）は 0°→110° で単調に増える（822 → 1102）ので、ポインタの x から角度を逆算する。
+// 離したとき FD_SNAP 未満なら閉じ、それ以外はその角度のまま止める。タップの開閉・おにぎり連鎖は従来どおり。
+const FD_MAX = 110, FD_SNAP = 14, FD_CREAK = 6;
+const fdHandleX = deg => { const t = deg * Math.PI / 180; return 966 + FD_T[0] * Math.cos(t) + FD_NV[0] * Math.sin(t); };
+function fdDegAt(x) {
+  if (x <= fdHandleX(0)) return 0;
+  if (x >= fdHandleX(FD_MAX)) return FD_MAX;
+  let lo = 0, hi = FD_MAX;
+  for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (fdHandleX(m) < x) lo = m; else hi = m; }
+  return lo;
+}
+let fdRaf = 0, fdWant = 0;
+function fdSetDeg(deg) { // ドラッグ・キー操作中の描画（rAF でまとめる）。開閉の境目で状態と音を切り替える
+  fdWant = deg;
+  if (deg >= FD_CREAK && !K.fridgeOpen) markFridge(true);
+  FD_CV.hidden = false;
+  if (!fdRaf) fdRaf = requestAnimationFrame(() => { fdRaf = 0; fdDraw(fdWant); });
+}
+function fdRelease() { // 手を離した: 少しだけなら閉める
+  if (fdWant >= FD_SNAP) return;
+  cancelAnimationFrame(fdRaf); fdRaf = 0; fdDeg = 0; fdWant = 0;
+  FD_CV.hidden = true;
+  if (K.fridgeOpen) markFridge(false);
+}
+{
+  const el = HS['k-fridge'];
+  let g = null;
+  el.addEventListener('pointerdown', e => {
+    if (e.button > 0 || S.held === 'chawanRice') return; // 茶碗（ごはん）を持っているときはタップでおにぎり
+    g = { id: e.pointerId, x0: e.clientX, px0: toKitchenX(e), moved: 0 };
+  });
+  el.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    g.moved = Math.max(g.moved, Math.abs(e.clientX - g.x0));
+    if (g.moved < 6) return;                  // 6px 未満はタップ扱い
+    if (!g.cap) { // ドラッグ開始: タップの開閉アニメが残っていれば止め、今の角度からつかむ
+      g.cap = true; try { el.setPointerCapture(e.pointerId); } catch { /* 合成イベント等 */ } el.classList.add('grabbing');
+      clearTimeout(fdTimer);
+      const d0 = K.fridgeOpen && !FD_CV.hidden ? fdDeg : 0;
+      g.off = g.px0 - fdHandleX(d0); fdWant = d0;
+    }
+    fdSetDeg(fdDegAt(toKitchenX(e) - g.off));
+  });
+  const fin = e => {
+    if (!g || e.pointerId !== g.id) return;
+    const was = g; g = null; el.classList.remove('grabbing');
+    if (was.cap) { fdDragEnd = performance.now(); fdRelease(); }
+  };
+  el.addEventListener('pointerup', fin);
+  el.addEventListener('pointercancel', fin);
+  // キーボード: → で開く / ← で閉じる（20° ずつ）
+  el.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault(); clearTimeout(fdTimer);
+    const cur = K.fridgeOpen && !FD_CV.hidden ? (fdRaf ? fdWant : fdDeg) : 0;
+    const deg = Math.max(0, Math.min(FD_MAX, cur + (e.key === 'ArrowRight' ? 20 : -20)));
+    if (deg < FD_SNAP) { fdWant = deg; fdRelease(); } else fdSetDeg(deg);
+  });
+}
+function toKitchenX(e) { const b = KST.getBoundingClientRect(); return (e.clientX - b.left) / b.width * IW; }
 function makeOnigiri() {
   if (!K.fridgeOpen) setFridge(true);
   discover('kFridge');

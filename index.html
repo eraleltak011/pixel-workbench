@@ -80,8 +80,6 @@
     <img class="rbg" src="assets/kitchen.jpg" alt="ドット絵の台所。冷蔵庫、窓、吊り照明、棚の器、シンク、コンロとやかん、炊飯器、ちゃぶ台の急須と湯呑み" draggable="false">
     <div class="sprite rspr" id="kKettle"></div>
     <svg class="rfx" viewBox="0 0 2688 1512" preserveAspectRatio="none">
-      <g id="kFridgeLight"><polygon points="738,800 958,774 962,1120 742,1140" fill="#dff4ff"/></g>
-      <g id="kUme" shape-rendering="crispEdges"><rect x="826" y="700" width="40" height="34" fill="#f1e9dc" stroke="#8a7350" stroke-width="3"/><rect x="822" y="692" width="48" height="10" fill="#b3262a"/><rect x="834" y="714" width="10" height="10" fill="#c43a3a"/><rect x="848" y="718" width="10" height="10" fill="#d24848"/></g>
       <g id="kWater"><rect x="1460" y="690" width="7" height="78" fill="#bfe6ff"/><rect x="1462" y="690" width="3" height="78" fill="#ffffff"/><ellipse cx="1462" cy="770" rx="20" ry="6" fill="none" stroke="#bfe6ff" stroke-width="3"/></g>
       <g id="kFlame" shape-rendering="crispEdges">
         <rect x="1712" y="858" width="10" height="14" fill="#4aa8ff"/><rect x="1728" y="854" width="10" height="18" fill="#6cc0ff"/><rect x="1744" y="854" width="10" height="18" fill="#4aa8ff"/><rect x="1760" y="858" width="10" height="14" fill="#6cc0ff"/>
@@ -99,7 +97,14 @@
       <g id="kLeaves"></g>
     </svg>
     <div class="rdark"></div>
+    <!-- 開いた冷蔵庫（rooms.js drawFridge が描く）。庫内灯で明るいので減光レイヤより上 -->
+    <canvas id="kFridgeOpen" hidden></canvas>
+    <svg class="rfx" viewBox="0 0 2688 1512" preserveAspectRatio="none">
+      <!-- 梅干しの壺: 庫内上段の壺（rooms.js drawFridge）から持ち上がる -->
+      <g id="kUme" shape-rendering="crispEdges"><rect x="850" y="943" width="34" height="26" fill="#f1e9dc" stroke="#8a7350" stroke-width="3"/><rect x="846" y="936" width="42" height="8" fill="#b3262a"/><rect x="856" y="950" width="8" height="8" fill="#c43a3a"/><rect x="868" y="954" width="8" height="8" fill="#d24848"/></g>
+    </svg>
     <div class="rglow" id="kGlow"></div>
+    <div id="kFridgeGlow"></div>
     <div class="rhs" id="hotspotsKitchen"></div>
   </div>
 
