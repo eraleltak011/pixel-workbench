@@ -93,6 +93,7 @@
     if (isOriginal) S.original = JSON.stringify(json);
     actorDefaults(json);
     const srcs = new Set([json.room.src, json.actor.src]);
+    if (json.actor.sit) srcs.add(json.actor.sit.file);
     for (const it of json.items) { if (it.src) srcs.add(it.src); for (const f of Object.values(it.frames || {})) srcs.add(f); }
     for (const s of srcs) if (!S.images[s]) S.images[s] = await loadImg(s);
     S.layout = json;
@@ -134,6 +135,9 @@
       pos: null, dir: 'down', speed: 46, fps: 8, radius: [6, 3], hip: 40, reach: 14,
     }, json.actor || {});
     a.shadow = Object.assign({ shape: 'ellipse', foot: [3, 3], h: 44, top: [2, 2], link: 'hull', contact: 0.9 }, (json.actor || {}).shadow || {});
+    // 着席専用コマ（assets.json character.sit）。?sit=legacy で従来の立ちコマ合成に戻して比較できる
+    if (new URLSearchParams(location.search).get('sit') === 'legacy') a.sit = null;
+    else if (a.sit === undefined && c.sit) a.sit = c.sit;
     if (!a.pos) {
       const f = json.room.floor || [[0, 0], [S.W, S.H]];
       a.pos = [Math.round(f.reduce((s, p) => s + p[0], 0) / f.length), Math.round(f.reduce((s, p) => s + p[1], 0) / f.length)];
@@ -251,16 +255,24 @@
     rawCache.set(key, r);
     return r;
   }
-  // キャラの 1 コマ（座りは立ちコマから合成: 腰より下を向いている側へ 3px 出して膝を曲げた形にする）
+  // キャラの 1 コマ。座りは着席専用コマ（actor.sit: 腿を水平・膝下を垂らした手描きの下半身）があればそれを使い、
+  // 無い向きだけ立ちコマから合成（腰より下を向いている側へ 3px 出す）
   const actorRawCache = new Map();
   function actorRaw(dir, col, sitting) {
     const key = dir + col + (sitting ? 's' : '');
     let r = actorRawCache.get(key);
     if (r) return r;
     const a = S.layout.actor, im = S.images[a.src], [fw, fh] = a.frame;
-    const row = Math.max(0, (a.rows || DIRS).indexOf(dir));
     const c = document.createElement('canvas'); c.width = fw; c.height = fh;
     const cx = c.getContext('2d');
+    const sr = sitting ? sitRow(dir) : -1;
+    if (sr >= 0) {
+      cx.drawImage(S.images[a.sit.file], 0, sr * fh, fw, fh, 0, 0, fw, fh);
+      r = cx.getImageData(0, 0, fw, fh);
+      actorRawCache.set(key, r);
+      return r;
+    }
+    const row = Math.max(0, (a.rows || DIRS).indexOf(dir));
     cx.drawImage(im, col * fw, row * fh, fw, fh, 0, 0, fw, fh);
     r = cx.getImageData(0, 0, fw, fh);
     if (sitting) {
@@ -278,6 +290,10 @@
     actorRawCache.set(key, r);
     return r;
   }
+
+  const sitRow = (dir) => { const t = S.layout.actor.sit; return t ? t.rows.indexOf(dir) : -1; };
+  // 座面に乗せる行（専用コマは座面に接する行、合成コマは腰）
+  const sitHip = (dir) => (sitRow(dir) >= 0 ? S.layout.actor.sit.hip : S.layout.actor.hip);
 
   // ---------- キャラクター: 衝突・経路・移動 ----------
   const footPts = (x, y) => {
@@ -519,7 +535,7 @@
     const A = S.actor, a = S.layout.actor, [ax, ay] = a.anchor;
     if (A.seat) {
       const it = byId(A.seat), s = seatOf(it);
-      const x = Math.round(s.x - ax), y = Math.round(s.y - a.hip);
+      const x = Math.round(s.x - ax), y = Math.round(s.y - sitHip(A.dir));
       return { x, y, ay: it.pos[1] - y, raw: actorRaw(A.dir, 1, true) };
     }
     const x = Math.round(A.x) - ax, y = Math.round(A.y) - ay;
