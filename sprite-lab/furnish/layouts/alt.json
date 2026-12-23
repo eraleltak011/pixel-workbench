@@ -1,0 +1,198 @@
+{
+ "id": "alt",
+ "title": "B: 同じ素材で別配置（ランプ点灯）",
+ "room": {
+  "src": "room-empty.png",
+  "floor": [
+   [
+    0,
+    226
+   ],
+   [
+    247,
+    127
+   ],
+   [
+    480,
+    236
+   ],
+   [
+    480,
+    262
+   ],
+   [
+    462,
+    270
+   ],
+   [
+    34,
+    270
+   ],
+   [
+    0,
+    242
+   ]
+  ]
+ },
+ "light": {
+  "dir": [
+   0.7,
+   0.3
+  ],
+  "shadow": 0.8,
+  "contact": 0.55,
+  "sunCut": 0.95,
+  "shadowTint": "#ffe6d2",
+  "ambient": 0.92,
+  "sunOnFurniture": 0.55,
+  "selout": 0.3,
+  "tint": "#ffd8a8",
+  "tintAmount": 0.12,
+  "sunMax": 1.5
+ },
+ "items": [
+  {
+   "id": "table",
+   "label": "木製テーブル",
+   "src": "table.png",
+   "flip": true,
+   "anchor": [
+    52,
+    66
+   ],
+   "pos": [
+    318,
+    212
+   ],
+   "z": 0,
+   "hit": [
+    0,
+    0,
+    106,
+    90
+   ],
+   "contacts": [
+    [
+     7,
+     72
+    ],
+    [
+     41,
+     89
+    ],
+    [
+     98,
+     60
+    ]
+   ],
+   "shadow": {
+    "shape": "diamond",
+    "foot": [
+     17,
+     28
+    ],
+    "h": 36,
+    "top": [
+     17,
+     28
+    ],
+    "link": "none"
+   }
+  },
+  {
+   "id": "chair",
+   "label": "椅子",
+   "src": "chair.png",
+   "flip": false,
+   "anchor": [
+    25,
+    73
+   ],
+   "pos": [
+    376,
+    196
+   ],
+   "z": 0,
+   "hit": [
+    0,
+    0,
+    52,
+    85
+   ],
+   "contacts": [
+    [
+     4,
+     73
+    ],
+    [
+     24,
+     84
+    ],
+    [
+     46,
+     73
+    ]
+   ],
+   "shadow": {
+    "shape": "diamond",
+    "foot": [
+     10,
+     11
+    ],
+    "h": 40,
+    "top": [
+     3,
+     11
+    ],
+    "link": "hull"
+   }
+  },
+  {
+   "id": "lamp",
+   "label": "フロアランプ",
+   "frames": {
+    "on": "lamp.png",
+    "off": "lamp-off.png"
+   },
+   "frame": "on",
+   "anchor": [
+    18,
+    89
+   ],
+   "pos": [
+    120,
+    214
+   ],
+   "z": 0,
+   "hit": [
+    5,
+    0,
+    26,
+    93
+   ],
+   "shadow": {
+    "shape": "ellipse",
+    "foot": [
+     7,
+     7
+    ],
+    "h": 80,
+    "top": [
+     6,
+     6
+    ],
+    "link": "line",
+    "lineWidth": 1.2
+   },
+   "light": {
+    "at": [
+     18,
+     16
+    ],
+    "radius": 80,
+    "color": "#ffc070",
+    "strength": 0.5
+   }
+  }
+ ]
+}

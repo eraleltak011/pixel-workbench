@@ -1,0 +1,6 @@
+{
+ "layouts": [
+  { "id": "default", "title": "A: 窓辺の机（夕方）", "file": "default.json" },
+  { "id": "alt", "title": "B: 同じ素材で別配置（ランプ点灯）", "file": "alt.json" }
+ ]
+}
