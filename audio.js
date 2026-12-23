@@ -104,10 +104,38 @@ const SND = (() => {
       if (!ok()) return; const t = now();
       tone(2637, t, 0.5, { vol: 0.08 }); tone(3951, t, 0.3, { vol: 0.04 }); tone(5274, t + 0.01, 0.2, { vol: 0.02 });
     },
-    steam() {
+    steam(sweet = false) {
       if (!ok()) return; const t = now();
+      if (sweet) {
+        // 甘い湯気: こもった柔らかい息＋ゆっくり上がる暖かい和音
+        noise(t, 3.2, { type: 'bandpass', f: 900, f2: 1800, q: 0.7, vol: 0.09, a: 0.9 });
+        [[60, 0], [64, 0.25], [67, 0.5], [72, 0.8]].forEach(([m, dt]) => tone(mtof(m), t + dt, 2.2, { type: 'triangle', vol: 0.035, a: 0.3 }));
+        return;
+      }
       noise(t, 2.2, { type: 'highpass', f: 2500, f2: 5000, vol: 0.07, a: 0.6 });
       noise(t + 0.4, 0.5, { f: 400, q: 4, vol: 0.05, a: 0.1 }); // ずずっ
+    },
+    plop() {
+      if (!ok()) return; const t = now();
+      tone(900, t, 0.12, { f2: 260, vol: 0.18 });
+      noise(t + 0.02, 0.12, { f: 1400, q: 3, vol: 0.06 });
+      tone(1500, t + 0.09, 0.08, { f2: 700, vol: 0.05 });
+    },
+    spoon() {
+      if (!ok()) return; const t = now();
+      const f = 3300 + Math.random() * 500;
+      tone(f, t, 0.18, { vol: 0.05 }); tone(f * 1.48, t, 0.1, { vol: 0.02 });
+    },
+    unlock() {
+      if (!ok()) return; const t = now();
+      tone(2400, t, 0.03, { type: 'square', vol: 0.08 }); noise(t, 0.04, { f: 3000, q: 2, vol: 0.12 });
+      tone(1700, t + 0.16, 0.04, { type: 'square', vol: 0.1 }); noise(t + 0.16, 0.05, { f: 2000, q: 2, vol: 0.15 });
+      [76, 79, 84].forEach((m, i) => tone(mtof(m), t + 0.35 + i * 0.09, 0.9, { type: 'triangle', vol: 0.05 }));
+    },
+    paper() {
+      if (!ok()) return; const t = now();
+      noise(t, 0.18, { type: 'bandpass', f: 2500, f2: 1200, q: 0.9, vol: 0.12, a: 0.02 });
+      noise(t + 0.2, 0.1, { type: 'highpass', f: 3000, vol: 0.08 });
     },
     thump() { if (!ok()) return; const t = now(); tone(140, t, 0.16, { f2: 55, vol: 0.4 }); noise(t, 0.05, { f: 500, vol: 0.15 }); },
     pages() {

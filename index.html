@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pixel Workbench — いじれる机</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -32,17 +33,43 @@
       <line id="needle" x1="1000" y1="596" x2="1000" y2="640" stroke="#ff5030" stroke-width="4"/>
       <g id="sparkles"></g>
       <g id="drawerG"></g>
+      <!-- コーヒー: 角砂糖・かき混ぜの渦・湯気（甘い湯気は w4/w5 が加わる） -->
+      <g id="coffeeFx" shape-rendering="crispEdges">
+        <ellipse id="swirl" cx="1517" cy="729" rx="24" ry="7" fill="none" stroke="#c99a68" stroke-width="3" stroke-dasharray="14 10"/>
+        <rect id="sugarFloat" x="1511" y="723" width="12" height="7" fill="#f6efe0"/>
+        <rect id="sugarCube" x="1510" y="660" width="14" height="14" fill="#fbf7ee" stroke="#cfc4ad" stroke-width="2"/>
+      </g>
       <g id="steam">
         <path class="wisp w1" d="M1500 700 q-14 -18 0 -36 q14 -18 0 -36"/>
         <path class="wisp w2" d="M1520 705 q14 -18 0 -36 q-14 -18 0 -36"/>
         <path class="wisp w3" d="M1538 700 q-12 -16 0 -32 q12 -16 0 -32"/>
+        <path class="wisp w4" d="M1490 704 q-18 -14 -4 -30 q16 -16 -2 -34 q-16 -16 2 -30"/>
+        <path class="wisp w5" d="M1546 704 q18 -14 4 -30 q-16 -16 2 -34 q16 -16 -2 -30"/>
+      </g>
+      <!-- 本: 鍵で開いた秘密のページ（押し花の四つ葉） -->
+      <g id="bookSecret" shape-rendering="crispEdges">
+        <polygon points="1598,684 1655,652 1740,700 1684,732" fill="#6d1c16"/>
+        <polygon points="1606,680 1630,666 1706,708 1682,722" fill="#efe4c8" stroke="#b9a37c" stroke-width="2"/>
+        <polygon points="1630,666 1654,654 1730,696 1706,708" fill="#f7efd8" stroke="#b9a37c" stroke-width="2"/>
+        <line x1="1630" y1="666" x2="1706" y2="708" stroke="#8a7350" stroke-width="3"/>
+        <g fill="#3f9a48"><rect x="1676" y="672" width="9" height="9"/><rect x="1688" y="678" width="9" height="9"/><rect x="1676" y="684" width="9" height="9"/><rect x="1664" y="678" width="9" height="9"/></g>
+        <rect x="1679" y="681" width="6" height="6" fill="#2a6b30"/>
+        <rect x="1684" y="692" width="4" height="12" fill="#2a6b30"/>
+        <g stroke="#b9a37c" stroke-width="2"><line x1="1618" y1="680" x2="1648" y2="697"/><line x1="1628" y1="686" x2="1660" y2="704"/><line x1="1640" y1="692" x2="1670" y2="709"/></g>
       </g>
       <g id="scribbles"></g>
+      <!-- メモ: 返事を書いた封筒 -->
+      <g id="envelope" transform="translate(1528,912) rotate(24) scale(1.25)" shape-rendering="crispEdges">
+        <rect x="-20" y="-12" width="38" height="24" fill="#f3ead2" stroke="#8a7350" stroke-width="2"/>
+        <path d="M-20 -12 L-1 2 L18 -12" fill="none" stroke="#8a7350" stroke-width="3"/>
+        <rect x="-5" y="-3" width="9" height="9" fill="#b3262a"/>
+      </g>
     </svg>
 
     <div id="disc"><div id="discInner"></div></div>
 
     <div id="dark"></div>
+    <div id="darkSpot"></div>
     <div id="glow"></div>
 
     <div id="hotspots"></div>
@@ -50,8 +77,13 @@
 </div>
 
 <div id="hud">
-  <div id="counter">見つけた反応 <b id="nFound">0</b> / <b id="nTotal">0</b></div>
+  <div id="topRow">
+    <div id="counter">見つけた反応 <b id="nFound">0</b> / <b id="nTotal">0</b></div>
+    <button id="zoomBtn" type="button" title="部屋全体を表示 / 机を拡大" aria-pressed="false">全体</button>
+  </div>
   <div id="status"></div>
+  <div id="hand" hidden><span id="handIcon"></span><span id="handLabel"></span><button id="handBack" type="button">戻す</button></div>
+  <div id="tray" hidden><span class="trayTitle">引き出しの中</span><span id="trayItems"></span></div>
   <div id="buttons">
     <button id="hintBtn" type="button" title="さわれる場所を表示">さわれる場所</button>
     <button id="listBtn" type="button" title="見つけた反応の一覧">一覧</button>
@@ -60,7 +92,7 @@
 </div>
 <div id="list" hidden></div>
 <div id="toast"></div>
-<div id="intro">机のものをタップ・ドラッグしてみてください（音が出ます）</div>
+<div id="intro">机のものをタップ・ドラッグしてみてください（音が出ます）<span class="portraitOnly">。左右にスワイプで机を見渡せます</span></div>
 
 <script src="audio.js"></script>
 <script src="main.js"></script>
