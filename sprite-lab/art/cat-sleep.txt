@@ -1,0 +1,18 @@
+# cat-sleep
+O #e08a3c
+o #b0602a
+W #f6e6d0
+K #3a2010
+P #f09a9a
+G #9ad05a
+---
+..o.o.................
+.OOOOO.......oOOOo....
+OOOOOOO...oOOOOOOOOo..
+OKKOKKO..OOoOOoOOOOOO.
+OOOPOOOOOOOOOoOOoOOOOO
+WWWWWOOOoOOOOOoOOOOoOO
+.WWWOOOOOOOoOOOOOoOOOO
+OOOOOOOOOOOOOOOOOOOOOO
+oOOOoOOOOoOOOOoOOOOOOo
+.oooooooooooooooooooo.

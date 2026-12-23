@@ -1,0 +1,27 @@
+# lamp-on
+S #fff0b8
+s #f5c96a
+P #5a3a1e
+B #3a2614
+b #2a1a0c
+K #8a7040
+k #c9a050
+Y #fffbe0
+---
+....SSSS....
+...SSSSSS...
+...SSSSSSs..
+..SSSSSSSs..
+..SSSSSSSs..
+.SSSSSSSSss.
+.SSSSSSSSss.
+SSSSSSSSSsss
+ssssssssssss
+.....YY.....
+.....PP.K...
+.....PP.K...
+.....PP.k...
+.....PP..... *23
+....BBBB....
+..BBBBBBBB..
+.BbbbbbbbbB.

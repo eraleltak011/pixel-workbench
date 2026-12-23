@@ -1,0 +1,65 @@
+{
+  "id": "living",
+  "title": "居間（夜）",
+  "intro": "ランプをタップ、マグや座布団はドラッグ、ねこはなでる（こする）",
+  "complete": "居間の反応をぜんぶ見つけた！",
+  "size": [192, 108],
+  "light": 0.55,
+  "background": {
+    "color": "#14121c",
+    "wall": "#5a4636", "wallTop": "#4a3a2e", "wallPattern": "stripes", "wallAccent": "#00000018",
+    "floor": "#8a6a40", "floorFar": "#9c7a4a", "floorPattern": "boards", "floorAccent": "#00000028",
+    "floorY": 70, "baseboard": "#2e1f14"
+  },
+  "zones": [],
+  "sprites": [
+    { "id": "window", "label": "窓", "src": "sprites/window.svg", "pos": [62, 10], "size": [40, 32], "z": 1,
+      "hit": [0, 0, 40, 30], "op": "tap", "reaction": "window_moon" },
+    { "id": "calendar", "label": "カレンダー（居間の絵から切り出し）", "src": "sprites/calendar-cut.jpg", "smooth": true,
+      "pos": [112, 16], "size": [12, 22], "z": 1, "op": "tap", "reaction": "cal_flip" },
+    { "id": "lamp", "label": "ランプ", "frames": { "off": "sprites/lamp-off.svg", "on": "sprites/lamp-on.svg" }, "frame": "off",
+      "pos": [150, 33], "size": [12, 39], "z": 20, "hit": [-2, 0, 16, 39], "op": "tap", "reaction": ["lamp_on", "lamp_off"] },
+    { "id": "sofa", "label": "ソファ", "src": "sprites/sofa.svg", "pos": [12, 50], "size": [48, 23], "z": 10,
+      "hit": [0, 8, 48, 13], "op": "tap", "reaction": "sofa_bounce" },
+    { "id": "table", "label": "ちゃぶ台", "src": "sprites/table.svg", "pos": [76, 72], "size": [40, 16], "z": 30,
+      "hit": [0, 0, 40, 7], "op": "tap", "reaction": "table_knock" },
+    { "id": "cat", "label": "ねこ", "frames": { "sleep": "sprites/cat-sleep.svg", "awake": "sprites/cat-awake.svg" }, "frame": "sleep",
+      "pos": [128, 90], "size": [22, 10], "z": 90, "hit": [-2, -3, 26, 14], "op": "rub",
+      "rub": { "need": 80, "repeat": true, "particles": { "kind": "hearts", "n": 1 }, "sound": "rub" },
+      "reaction": "cat_purr", "tap": "cat_zz", "hint": "ねこ: そっとなでて（こする）" },
+    { "id": "mug", "label": "マグ", "src": "sprites/mug.svg", "pos": [96, 94], "size": [9, 8], "z": 100,
+      "hit": [-3, -3, 15, 14], "op": "drag",
+      "drops": [
+        { "on": "table", "reaction": "mug_table", "snap": "top", "sink": 1, "z": 31 },
+        { "on": "cat", "reaction": "mug_cat" }
+      ],
+      "else": { "mode": "floor", "reaction": "mug_floor" } },
+    { "id": "cushion", "label": "座布団", "src": "sprites/cushion.svg", "pos": [24, 94], "size": [18, 9], "z": 95,
+      "hit": [-2, -2, 22, 13], "op": "drag",
+      "drops": [
+        { "on": "sofa", "reaction": "cushion_sofa", "snap": "top", "sink": 6, "z": 11 }
+      ],
+      "else": { "mode": "floor", "reaction": "cushion_floor" } }
+  ],
+  "reactions": {
+    "window_moon":   { "label": "窓の三日月がきらっ", "particles": { "kind": "sparkle", "n": 5, "from": [0.22, 0.25] }, "sound": "chime", "text": "三日月がきらっと光った" },
+    "cal_flip":      { "label": "カレンダーをめくる", "anim": "flip", "sound": "page", "text": "カレンダーをぱらり。来月も山の絵" },
+    "lamp_on":       { "label": "ランプをつける", "frames": { "self": "on" }, "light": 0, "glow": { "on": "lamp", "r": 70, "from": [0.5, 0.18], "color": "#ffcf70" },
+                       "sound": { "file": "../assets/sfx/lamp_click_02.wav", "fallback": "click" }, "text": "カチッ。部屋があたたかい色に" },
+    "lamp_off":      { "label": "ランプを消す", "frames": { "self": "off" }, "light": 0.55, "glow": null,
+                       "sound": { "file": "../assets/sfx/lamp_click_01.wav", "fallback": "click" }, "text": "カチッ。夜の色にもどった" },
+    "sofa_bounce":   { "label": "ソファがぼふっ", "anim": "bounce", "sound": "soft", "particles": { "kind": "dust", "n": 6, "from": [0.5, 0.4] }, "text": "ぼふっ。ほこりが少し舞った" },
+    "table_knock":   { "label": "ちゃぶ台をコンコン", "anim": "shake", "sound": "thud", "text": "コンコン。いい音" },
+    "mug_table":     { "label": "マグをちゃぶ台に置く", "anim": "pop", "sound": { "file": "../assets/sfx/coffee_tink_01.wav", "fallback": "click" },
+                       "particles": { "kind": "steam", "n": 4, "from": [0.4, 0], "loop": 5000, "every": 400 }, "text": "コトッ。湯気が立ちのぼる" },
+    "mug_cat":       { "label": "ねこにマグを近づける", "on": "cat", "anim": "shake", "frames": { "cat": "awake" }, "sound": "meow", "text": "ねこ「熱いのはちょっと…」", "then": "cat_back" },
+    "cat_back":      { "label": "ねこがまた眠る", "on": "cat", "frames": { "cat": "sleep" }, "particles": { "kind": "zz", "n": 2, "from": [0.2, 0] } },
+    "mug_floor":     { "label": "マグを床に置く", "sound": "thud", "text": "床に置いた。こぼさないように" },
+    "cushion_sofa":  { "label": "座布団をソファに", "on": "sofa", "anim": "bounce", "sound": "soft", "text": "ソファにぽすっ" },
+    "cushion_floor": { "label": "座布団を床に", "sound": "soft", "particles": { "kind": "dust", "n": 4, "from": [0.5, 0.8] }, "text": "ぱさっ" },
+    "cat_purr":      { "label": "ねこがゴロゴロ", "frames": { "cat": "awake" }, "loop": "breathe", "particles": { "kind": "hearts", "n": 5, "from": [0.2, 0] },
+                       "sound": "purr", "text": "ゴロゴロ…ねこが目をあけた", "then": "cat_meow", "thenDelay": 1500 },
+    "cat_meow":      { "label": "ねこが鳴く", "anim": "bounce", "sound": "meow", "particles": { "kind": "notes", "n": 2, "from": [0.15, 0] }, "text": "にゃあ" },
+    "cat_zz":        { "label": "ねこの寝息", "frames": { "cat": "sleep" }, "loop": "none", "particles": { "kind": "zz", "n": 3, "from": [0.2, 0] }, "text": "すぅ…すぅ…（なでると起きるかも）" }
+  }
+}

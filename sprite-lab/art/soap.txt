@@ -1,0 +1,12 @@
+# soap
+P #f2b8c8
+p #c98aa0
+w #ffffff
+---
+..pppppppp..
+.pPPwwwPPPp.
+pPPwPPPPPPPp
+pPPPPPPPPPPp
+pPPPPPPPPPPp
+.pPPPPPPPPp.
+..pppppppp..

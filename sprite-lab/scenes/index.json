@@ -1,0 +1,6 @@
+{
+  "scenes": [
+    { "id": "living", "title": "居間（夜）", "file": "living.json" },
+    { "id": "bath", "title": "風呂場", "file": "bath.json" }
+  ]
+}

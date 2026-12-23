@@ -416,3 +416,13 @@ body[data-held="battery"] #hs-g-clock { border-color: #ffd27a; animation: pulse 
   #drawerView, #dvFrame { animation: none; }
   .rustle, .wobble, .hop, #clock.dance, #plant.groove { animation: none !important; }
 }
+
+/* sprite-lab（素材台帳の試作ページ）へのリンク */
+#labLink {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(18, 16, 26, .82); border: 2px solid #4a6b8a; box-shadow: 0 0 0 2px #1a120a;
+  padding: 4px 8px; font-size: 12px; color: #c9e0ff; text-decoration: none; pointer-events: auto; white-space: nowrap;
+}
+@media (pointer: coarse), (orientation: portrait) {
+  #labLink { min-height: 44px; min-width: 44px; padding: 8px 12px; font-size: 14px; }
+}

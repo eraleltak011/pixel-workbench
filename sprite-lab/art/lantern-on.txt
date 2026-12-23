@@ -1,0 +1,16 @@
+# lantern-on
+K #3a2a1a
+Y #ffe6a0
+---
+....KK....
+....KK....
+....KK....
+..KKKKKK..
+.KKKKKKKK.
+.KYYYYYYK.
+.KYYKKYYK.
+.KYYYYYYK. *3
+.KYYKKYYK.
+.KYYYYYYK.
+.KKKKKKKK.
+..KKKKKK..

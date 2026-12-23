@@ -1,0 +1,16 @@
+# lantern-off
+K #3a2a1a
+L #8a8270
+---
+....KK....
+....KK....
+....KK....
+..KKKKKK..
+.KKKKKKKK.
+.KLLLLLLK.
+.KLLKKLLK.
+.KLLLLLLK. *3
+.KLLKKLLK.
+.KLLLLLLK.
+.KKKKKKKK.
+..KKKKKK..

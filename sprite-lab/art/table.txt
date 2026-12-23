@@ -1,0 +1,22 @@
+# table
+t #6a4224
+T #8f5f36
+h #a8744a
+L #4a2e18
+---
+tttttttttttttttttttttttttttttttttttttttt
+tTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTt
+tTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTt
+tTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTt
+tTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTt
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+tttttttttttttttttttttttttttttttttttttttt
+.LLL................................LLL.
+.LLL................................LLL.
+.LLL................................LLL.
+.LLL................................LLL.
+.LLL................................LLL.
+.LLL................................LLL.
+.LLL................................LLL.
+.LLL................................LLL.
+.LLL................................LLL.

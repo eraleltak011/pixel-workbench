@@ -1,0 +1,65 @@
+{
+  "id": "bath",
+  "title": "風呂場",
+  "intro": "曇った鏡と石けんはこする、アヒルと手おけはドラッグ、湯船やランタンはタップ",
+  "complete": "風呂場の反応をぜんぶ見つけた！",
+  "size": [192, 108],
+  "light": 0,
+  "glow": { "on": "lantern", "r": 55, "from": [0.5, 0.6], "color": "#ffd890" },
+  "background": {
+    "color": "#3a332c",
+    "wall": "#e6dcc4", "wallTop": "#d8ccb0", "wallPattern": "tiles", "tile": 8, "wallTileTop": 36,
+    "wallTileColor": "#a8cbbf", "wallAccent": "#7f9f94",
+    "floor": "#e2dac6", "floorFar": "#cfc6ae", "floorPattern": "tiles", "floorTile": 12, "floorAccent": "#a89e86",
+    "floorY": 64, "baseboard": "#6a4a2a"
+  },
+  "zones": [
+    { "id": "drainZone", "label": "排水口のあたり", "rect": [58, 82, 22, 14] }
+  ],
+  "sprites": [
+    { "id": "mirror", "label": "鏡（風呂場の絵から切り出し）", "src": "sprites/mirror-cut.jpg", "smooth": true,
+      "pos": [22, 10], "size": [18, 24], "z": 1, "op": "tap", "reaction": "mirror_look" },
+    { "id": "fog", "label": "鏡のくもり", "src": "sprites/fog.svg", "pos": [21, 10], "size": [20, 25], "z": 2,
+      "op": "rub", "rub": { "need": 70, "fade": true, "minOpacity": 0.05, "particles": { "kind": "drops", "n": 1 } },
+      "reaction": "fog_clear", "hint": "くもった鏡: 指でこすってみて" },
+    { "id": "towel", "label": "タオル", "src": "sprites/towel.svg", "pos": [50, 30], "size": [14, 23], "z": 3,
+      "op": "tap", "reaction": "towel_swing" },
+    { "id": "lantern", "label": "ランタン", "frames": { "on": "sprites/lantern-on.svg", "off": "sprites/lantern-off.svg" }, "frame": "on",
+      "pos": [150, 6], "size": [10, 14], "z": 3, "hit": [-3, 0, 16, 16], "op": "tap", "reaction": ["lantern_off", "lantern_on"] },
+    { "id": "drain", "label": "排水口", "src": "sprites/drain.svg", "pos": [62, 88], "size": [14, 4], "z": 5, "op": "static" },
+    { "id": "tub", "label": "湯船", "src": "sprites/tub.svg", "pos": [112, 46], "size": [64, 28], "z": 40,
+      "hit": [0, 0, 64, 14], "op": "tap", "reaction": "tub_steam" },
+    { "id": "duck", "label": "アヒル", "src": "sprites/duck.svg", "pos": [92, 92], "size": [10, 9], "z": 92,
+      "hit": [-3, -3, 16, 15], "op": "drag", "tap": "duck_squeak",
+      "drops": [ { "on": "tub", "reaction": "duck_float", "snap": "top", "sink": 4, "z": 41 } ],
+      "else": { "mode": "floor", "reaction": "duck_floor" } },
+    { "id": "bucket", "label": "手おけ", "frames": { "empty": "sprites/bucket-empty.svg", "full": "sprites/bucket-full.svg" }, "frame": "empty",
+      "pos": [30, 80], "size": [16, 12], "z": 85, "hit": [-2, -2, 20, 16], "op": "drag",
+      "drops": [
+        { "on": "tub", "reaction": "bucket_fill", "snap": "top", "sink": 3, "z": 41 },
+        { "on": "drainZone", "reaction": "bucket_pour" }
+      ],
+      "else": { "mode": "floor", "reaction": "bucket_put" } },
+    { "id": "soap", "label": "石けん", "src": "sprites/soap.svg", "pos": [128, 94], "size": [12, 7], "z": 95,
+      "hit": [-3, -4, 18, 14], "op": "rub", "rub": { "need": 60, "repeat": true, "particles": { "kind": "bubbles", "n": 2 }, "sound": "rub" },
+      "reaction": "soap_lather", "hint": "石けん: こすると泡立つ" }
+  ],
+  "reactions": {
+    "mirror_look":  { "label": "鏡をのぞく", "particles": { "kind": "sparkle", "n": 4, "from": [0.35, 0.3] }, "sound": "chime", "text": "ぴかぴかの鏡" },
+    "fog_clear":    { "label": "鏡のくもりをふく", "hide": ["fog"], "on": "mirror", "particles": { "kind": "sparkle", "n": 6, "from": [0.4, 0.35] }, "sound": "chime", "text": "キュッキュッ。鏡がすっきり" },
+    "towel_swing":  { "label": "タオルがゆれる", "anim": "swing", "sound": "swish", "text": "ふわっ" },
+    "lantern_off":  { "label": "ランタンを消す", "frames": { "self": "off" }, "light": 0.6, "glow": null,
+                      "sound": { "file": "../assets/sfx/lamp_click_01.wav", "fallback": "click" }, "text": "カチ。湯気の白さだけが残る" },
+    "lantern_on":   { "label": "ランタンをつける", "frames": { "self": "on" }, "light": 0, "glow": { "on": "lantern", "r": 55, "from": [0.5, 0.6], "color": "#ffd890" },
+                      "sound": { "file": "../assets/sfx/lamp_click_02.wav", "fallback": "click" }, "text": "カチ。あたたかい明かり" },
+    "tub_steam":    { "label": "湯船から湯気（鏡がまたくもる）", "show": ["fog"], "particles": { "kind": "steam", "n": 8, "from": [0.6, 0.05], "loop": 3000, "every": 300 },
+                      "sound": "bubble", "text": "ゆらゆら湯気。鏡がまたくもった" },
+    "duck_float":   { "label": "アヒルが湯船にぷかぷか", "loop": "bob", "particles": { "kind": "drops", "n": 8, "from": [0.5, 0.8] }, "sound": "splash", "text": "ちゃぽん。ぷかぷか" },
+    "duck_floor":   { "label": "アヒルを床に", "loop": "none", "sound": "thud", "text": "ぺたっ" },
+    "duck_squeak":  { "label": "アヒルを押す", "anim": "pop", "sound": "squeak", "text": "ピュッ" },
+    "bucket_fill":  { "label": "手おけでお湯をくむ", "frames": { "self": "full" }, "particles": { "kind": "drops", "n": 8, "from": [0.5, 0.2] }, "sound": "splash", "text": "ざぶっ。お湯をくんだ" },
+    "bucket_pour":  { "label": "排水口に流す", "frames": { "self": "empty" }, "anim": "wobble", "particles": { "kind": "drops", "n": 12, "from": [0.5, 0.6] }, "sound": "splash", "text": "ざーっ。排水口へ" },
+    "bucket_put":   { "label": "手おけを置く", "sound": "thud", "text": "カコン" },
+    "soap_lather":  { "label": "石けんが泡立つ", "anim": "wobble", "particles": { "kind": "bubbles", "n": 10, "from": [0.5, 0.2] }, "sound": "bubble", "text": "あわあわ" }
+  }
+}

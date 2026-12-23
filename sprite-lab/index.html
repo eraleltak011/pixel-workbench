@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sprite-lab — 素材台帳からシーンを組む試作</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header id="bar">
+  <a id="back" href="../">← いじれる机</a>
+  <nav id="scenes" aria-label="シーン"></nav>
+  <span id="counter">反応 <b id="nFound">0</b> / <b id="nTotal">0</b></span>
+</header>
+
+<main id="scroller">
+  <div id="stage" aria-label="シーン">
+    <div id="bg"></div>
+    <div id="sprites"></div>
+    <div id="dim"></div>
+    <div id="glow"></div>
+    <div id="fx"></div>
+    <div id="hits"></div>
+  </div>
+</main>
+
+<footer id="foot">
+  <div id="status" aria-live="polite">読み込み中…</div>
+  <div id="buttons">
+    <button id="hintBtn" type="button" aria-pressed="false" title="当たり判定とドロップ先を表示">さわれる場所</button>
+    <button id="ledgerBtn" type="button" title="このシーンの素材台帳（JSON）を表で見る">台帳</button>
+    <button id="listBtn" type="button" title="見つけた反応の一覧">一覧</button>
+    <button id="zoomBtn" type="button" aria-pressed="false" title="シーン全体を表示 / 拡大">全体</button>
+    <button id="resetBtn" type="button" title="このシーンを最初の状態に戻し、記録を消す">リセット</button>
+  </div>
+</footer>
+
+<div id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+  <div id="panelBox">
+    <div id="panelHead"><b id="panelTitle"></b><button id="panelClose" type="button">閉じる ✕</button></div>
+    <div id="panelBody"></div>
+  </div>
+</div>
+
+<script src="lab.js"></script>
+</body>
+</html>
