@@ -1,0 +1,762 @@
+{
+ "pass": 23,
+ "total": 23,
+ "jsErrors": 0,
+ "seconds": 154.8,
+ "results": [
+  {
+   "name": "counter:default:279,147",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "キャラを (279,147) に置けた（実位置 279,147）"
+    },
+    {
+     "ok": true,
+     "msg": "table: 反例の正解 奥 / 実装 奥"
+    },
+    {
+     "ok": true,
+     "msg": "table: 足元 x が床ポリゴンの外か縦範囲内（独立式は対象外）"
+    },
+    {
+     "ok": true,
+     "msg": "lamp: 反例の正解 奥 / 実装 奥"
+    },
+    {
+     "ok": true,
+     "msg": "lamp: 足元 x が床ポリゴンの外か縦範囲内（独立式は対象外）"
+    },
+    {
+     "ok": true,
+     "msg": "table と絵が重なる（反例の前提）"
+    },
+    {
+     "ok": true,
+     "msg": "lamp と絵が重なる（反例の前提）"
+    }
+   ],
+   "order": [
+    "★人物",
+    "lamp",
+    "chair",
+    "table"
+   ]
+  },
+  {
+   "name": "counter:alt:297,190",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "キャラを (297,190) に置けた（実位置 297,190）"
+    },
+    {
+     "ok": true,
+     "msg": "table: 反例の正解 奥 / 実装 奥"
+    },
+    {
+     "ok": true,
+     "msg": "table: 独立式 奥 / 実装 奥"
+    },
+    {
+     "ok": true,
+     "msg": "table と絵が重なる（反例の前提）"
+    }
+   ],
+   "order": [
+    "★人物",
+    "chair",
+    "table",
+    "lamp"
+   ]
+  },
+  {
+   "name": "counter:default+lamp@280,199:274,191",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "キャラを (274,191) に置けた（実位置 274,191）"
+    },
+    {
+     "ok": true,
+     "msg": "table: 反例の正解 手前 / 実装 手前"
+    },
+    {
+     "ok": true,
+     "msg": "table: 足元 x が床ポリゴンの外か縦範囲内（独立式は対象外）"
+    },
+    {
+     "ok": true,
+     "msg": "lamp: 反例の正解 奥 / 実装 奥"
+    },
+    {
+     "ok": true,
+     "msg": "lamp: 独立式 奥 / 実装 奥"
+    },
+    {
+     "ok": true,
+     "msg": "table と絵が重なる（反例の前提）"
+    },
+    {
+     "ok": true,
+     "msg": "lamp と絵が重なる（反例の前提）"
+    }
+   ],
+   "order": [
+    "chair",
+    "table",
+    "★人物",
+    "lamp"
+   ]
+  },
+  {
+   "name": "around:default",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "table frontR->backL: 直線は家具を横切る=true 到着誤差 0px 経路 113.5/直線 55.3 めり込みフレーム 0 細分 0"
+    },
+    {
+     "ok": true,
+     "msg": "table frontL->backR: 直線は家具を横切る=true 到着誤差 0px 経路 118.5/直線 79.5 めり込みフレーム 0 細分 0"
+    },
+    {
+     "ok": true,
+     "msg": "chair frontR->backL: 直線は家具を横切る=true 到着誤差 0px 経路 51.9/直線 33.5 めり込みフレーム 0 細分 0"
+    },
+    {
+     "ok": true,
+     "msg": "chair frontL->backR: 直線は家具を横切る=true 到着誤差 0px 経路 64.8/直線 40.2 めり込みフレーム 0 細分 0"
+    }
+   ]
+  },
+  {
+   "name": "behind:default",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "裏の端まで到着（誤差 0px）"
+    },
+    {
+     "ok": true,
+     "msg": "テーブルの手前側へ回らない（手前フレーム 0）"
+    },
+    {
+     "ok": true,
+     "msg": "めり込みなし"
+    },
+    {
+     "ok": true,
+     "msg": "絵が重なる 24 フレームすべてテーブルの奥に描画（食い違い 0）"
+    }
+   ],
+   "from": [
+    192.6,
+    180.8
+   ],
+   "to": [
+    248.4,
+    175.3
+   ]
+  },
+  {
+   "name": "diagonal:default",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "乱数経路 200 本の糸引き直線（0.25px 細分）: 角削り 0 本"
+    },
+    {
+     "ok": true,
+     "msg": "矢印キー斜め押し 1104 フレーム: めり込み 0"
+    },
+    {
+     "ok": true,
+     "msg": "格子の角擦り抜け 0"
+    }
+   ]
+  },
+  {
+   "name": "occlusion:default",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "table: 重なる 116 フレーム、手前=true 奥=true、食い違い 0、切替 2 回"
+    },
+    {
+     "ok": true,
+     "msg": "chair: 重なる 81 フレーム、手前=true 奥=true、食い違い 0、切替 2 回"
+    },
+    {
+     "ok": true,
+     "msg": "lamp: 重なる 28 フレーム、手前=true 奥=false（奥は壁で通れない）、食い違い 0、切替 0 回"
+    },
+    {
+     "ok": true,
+     "msg": "着席中は椅子の直後に描画（キャラ 3 / 椅子 2）"
+    }
+   ]
+  },
+  {
+   "name": "around:alt",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "table frontR->backL: 直線は家具を横切る=true 到着誤差 0px 経路 111.2/直線 79.5 めり込みフレーム 0 細分 0"
+    },
+    {
+     "ok": true,
+     "msg": "table frontL->backR: 直線は家具を横切る=true 到着誤差 0px 経路 116/直線 55.3 めり込みフレーム 0 細分 0"
+    },
+    {
+     "ok": true,
+     "msg": "chair frontR->backL: 直線は家具を横切る=true 到着誤差 0px 経路 63.8/直線 41.7 めり込みフレーム 0 細分 0"
+    },
+    {
+     "ok": true,
+     "msg": "chair frontL->backR: 直線は家具を横切る=true 到着誤差 0px 経路 35.7/直線 29.3 めり込みフレーム 0 細分 0"
+    }
+   ]
+  },
+  {
+   "name": "behind:alt",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "裏の端まで到着（誤差 0px）"
+    },
+    {
+     "ok": true,
+     "msg": "テーブルの手前側へ回らない（手前フレーム 0）"
+    },
+    {
+     "ok": true,
+     "msg": "めり込みなし"
+    },
+    {
+     "ok": true,
+     "msg": "絵が重なる 23 フレームすべてテーブルの奥に描画（食い違い 0）"
+    }
+   ],
+   "from": [
+    284.6,
+    187.3
+   ],
+   "to": [
+    340.4,
+    192.8
+   ]
+  },
+  {
+   "name": "diagonal:alt",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "乱数経路 200 本の糸引き直線（0.25px 細分）: 角削り 0 本"
+    },
+    {
+     "ok": true,
+     "msg": "矢印キー斜め押し 1102 フレーム: めり込み 0"
+    },
+    {
+     "ok": true,
+     "msg": "格子の角擦り抜け 0"
+    }
+   ]
+  },
+  {
+   "name": "occlusion:alt",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "table: 重なる 117 フレーム、手前=true 奥=true、食い違い 0、切替 2 回"
+    },
+    {
+     "ok": true,
+     "msg": "chair: 重なる 64 フレーム、手前=true 奥=true、食い違い 0、切替 2 回"
+    },
+    {
+     "ok": true,
+     "msg": "lamp: 重なる 40 フレーム、手前=true 奥=true、食い違い 0、切替 1 回"
+    },
+    {
+     "ok": true,
+     "msg": "着席中は椅子の直後に描画（キャラ 2 / 椅子 1）"
+    }
+   ]
+  },
+  {
+   "name": "move:after-drag",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "ドラッグでテーブルが動いた (55, 7)"
+    },
+    {
+     "ok": true,
+     "msg": "旧中心 (215,200) が歩ける"
+    },
+    {
+     "ok": true,
+     "msg": "新中心 (270, 207) は歩けない"
+    },
+    {
+     "ok": true,
+     "msg": "経路格子が作り直された"
+    },
+    {
+     "ok": true,
+     "msg": "新位置のまわりを回り込み、めり込みなし（47 フレーム）"
+    },
+    {
+     "ok": true,
+     "msg": "旧位置の床を通過したフレーム 18（参考）"
+    }
+   ],
+   "table": [
+    270,
+    207
+   ]
+  },
+  {
+   "name": "move:onto-actor",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "ランプをキャラの足元へ (332,192)"
+    },
+    {
+     "ok": true,
+     "msg": "キャラが押し出された (337.5, 184.5) 移動 9.3px"
+    }
+   ]
+  },
+  {
+   "name": "move:during-walk",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "歩行中にテーブルを動かしてもめり込みなし（130 フレーム）"
+    },
+    {
+     "ok": true,
+     "msg": "目的地へ到着（誤差 0px）"
+    }
+   ],
+   "table": [
+    200,
+    230
+   ]
+  },
+  {
+   "name": "json-reload",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "default: 書き出し→読み込みボタンで当たり・経路 5 本・歩行マップ・キャラが一致"
+    },
+    {
+     "ok": true,
+     "msg": "default: 元に戻すで椅子の当たりも元位置"
+    },
+    {
+     "ok": true,
+     "msg": "default: 着席状態も書き出し→読み込みで再現"
+    },
+    {
+     "ok": true,
+     "msg": "alt: 書き出し→読み込みボタンで当たり・経路 5 本・歩行マップ・キャラが一致"
+    },
+    {
+     "ok": true,
+     "msg": "alt: 元に戻すで椅子の当たりも元位置"
+    },
+    {
+     "ok": true,
+     "msg": "alt: 着席状態も書き出し→読み込みで再現"
+    },
+    {
+     "ok": true,
+     "msg": "配置切替で当たりが切り替わる（B のテーブル位置が歩けない）"
+    }
+   ]
+  },
+  {
+   "name": "unreachable:default",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "壁の中 (240, 60): 近くまで歩いて停止 移動 125.2px 残り 147 停止後の揺れ 0 「A: 窓辺の机（夕方）：床をタップ/クリック=歩く・矢印キー=移動・家具をタップ=近づいて使う（ドラッグ=家具を動かす）」"
+    },
+    {
+     "ok": true,
+     "msg": "テーブルの中 (215, 200): 近くまで歩いて停止 移動 95.1px 残り 30.8 停止後の揺れ 0 「A: 窓辺の机（夕方）：床をタップ/クリック=歩く・矢印キー=移動・家具をタップ=近づいて使う（ドラッグ=家具を動かす）」"
+    },
+    {
+     "ok": true,
+     "msg": "ランプの中 (292, 152): 近くまで歩いて停止 移動 81.3px 残り 15.9 停止後の揺れ 0 「A: 窓辺の机（夕方）：床をタップ/クリック=歩く・矢印キー=移動・家具をタップ=近づいて使う（ドラッグ=家具を動かす）」"
+    },
+    {
+     "ok": true,
+     "msg": "床の外（左下） (4, 268): 近くまで歩いて停止 移動 303.8px 残り 29.8 停止後の揺れ 0 「A: 窓辺の机（夕方）：床をタップ/クリック=歩く・矢印キー=移動・家具をタップ=近づいて使う（ドラッグ=家具を動かす）」"
+    },
+    {
+     "ok": true,
+     "msg": "閉じた隙間（画素） (191.5, 190.5): 近くまで歩いて停止 移動 138.7px 残り 13 停止後の揺れ 0 「A: 窓辺の机（夕方）：床をタップ/クリック=歩く・矢印キー=移動・家具をタップ=近づいて使う（ドラッグ=家具を動かす）」"
+    },
+    {
+     "ok": true,
+     "msg": "閉じた隙間（画素）: 手前まで歩いて止まる（その場で固まらない）"
+    },
+    {
+     "ok": true,
+     "msg": "隙間に閉じ込められた状態からのタップ: 例外なし・停止（そこへは行けない（家具か壁にふさがれている））"
+    }
+   ],
+   "pockets": 0,
+   "pixelGap": [
+    191.5,
+    190.5
+   ]
+  },
+  {
+   "name": "approach:default",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "table ← (330,222): 停止 (271.5, 196.5) 縁から 11.7px（上限 20） 向き left「木製テーブルのそばに来た」 歩行 55.8px"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (330,222): 家具の方を向く（left / 期待 left）"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (330,222): 歩行 55.8px / 最短の届く位置まで 62.7px"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (60,238): 停止 (160.5, 211.5) 縁から 11.2px（上限 20） 向き right「木製テーブルのそばに来た」 歩行 95.9px"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (60,238): 家具の方を向く（right / 期待 right）"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (60,238): 歩行 95.9px / 最短の届く位置まで 101.2px"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (440,245): 停止 (271.5, 196.5) 縁から 11.7px（上限 20） 向き left「木製テーブルのそばに来た」 歩行 167.3px"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (440,245): 家具の方を向く（left / 期待 left）"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (440,245): 歩行 167.3px / 最短の届く位置まで 212.5px"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (250,150): 停止 (235.5, 169.5) 縁から 11.4px（上限 20） 向き down「木製テーブルのそばに来た」 歩行 16.3px"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (250,150): 家具の方を向く（down / 期待 down）"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (250,150): 歩行 16.3px / 最短の届く位置まで 15.7px"
+    },
+    {
+     "ok": true,
+     "msg": "chair ← (330,222): 着席「正面がふさがっているので横から椅子に座った。座面に夕日が当たってあたたかい」 歩行 145.5px"
+    },
+    {
+     "ok": true,
+     "msg": "chair ← (60,238): 着席「正面がふさがっているので横から椅子に座った。座面に夕日が当たってあたたかい」 歩行 93.6px"
+    },
+    {
+     "ok": true,
+     "msg": "chair ← (440,245): 着席「正面がふさがっているので横から椅子に座った。座面に夕日が当たってあたたかい」 歩行 256px"
+    },
+    {
+     "ok": true,
+     "msg": "chair ← (250,150): 着席「正面がふさがっているので横から椅子に座った。座面に夕日が当たってあたたかい」 歩行 59.6px"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (330,222): 停止 (295.5, 160.5) 縁から 3.8px 点灯=true 向き up「ランプを点けた（部屋が明るくなり、影がランプから伸びる）」"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (330,222): 家具の方を向く（up / 期待 up）"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (330,222): 歩行 62.5px / 最短の届く位置まで 68.7px"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (60,238): 停止 (280.5, 157.5) 縁から 4.2px 点灯=true 向き up「ランプを点けた（部屋が明るくなり、影がランプから伸びる）」"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (60,238): 家具の方を向く（up / 期待 up）"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (60,238): 歩行 232.9px / 最短の届く位置まで -px"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (440,245): 停止 (298.5, 160.5) 縁から 4.5px 点灯=true 向き up「ランプを点けた（部屋が明るくなり、影がランプから伸びる）」"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (440,245): 家具の方を向く（up / 期待 up）"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (440,245): 歩行 156.8px / 最短の届く位置まで -px"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (250,150): 停止 (277.5, 148.5) 縁から 5.4px 点灯=true 向き right「ランプを点けた（部屋が明るくなり、影がランプから伸びる）」"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (250,150): 家具の方を向く（right / 期待 right）"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (250,150): 歩行 19.5px / 最短の届く位置まで 12px"
+    }
+   ]
+  },
+  {
+   "name": "unreachable:alt",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "壁の中 (240, 60): 近くまで歩いて停止 移動 80.7px 残り 147 停止後の揺れ 0 「B: 同じ素材で別配置（ランプ点灯）：床をタップ/クリック=歩く・矢印キー=移動・家具をタップ=近づいて使う（ドラッグ=家具を動かす）」"
+    },
+    {
+     "ok": true,
+     "msg": "テーブルの中 (318, 212): 近くまで歩いて停止 移動 63.2px 残り 30.2 停止後の揺れ 0 「B: 同じ素材で別配置（ランプ点灯）：床をタップ/クリック=歩く・矢印キー=移動・家具をタップ=近づいて使う（ドラッグ=家具を動かす）」"
+    },
+    {
+     "ok": true,
+     "msg": "ランプの中 (120, 214): 近くまで歩いて停止 移動 132.5px 残り 16.5 停止後の揺れ 0 「B: 同じ素材で別配置（ランプ点灯）：床をタップ/クリック=歩く・矢印キー=移動・家具をタップ=近づいて使う（ドラッグ=家具を動かす）」"
+    },
+    {
+     "ok": true,
+     "msg": "床の外（左下） (4, 268): 近くまで歩いて停止 移動 212.4px 残り 29.8 停止後の揺れ 0 「B: 同じ素材で別配置（ランプ点灯）：床をタップ/クリック=歩く・矢印キー=移動・家具をタップ=近づいて使う（ドラッグ=家具を動かす）」"
+    }
+   ],
+   "pockets": 0,
+   "pixelGap": null
+  },
+  {
+   "name": "approach:alt",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "table ← (236,214): 停止 (262.5, 211.5) 縁から 11.6px（上限 20） 向き right「木製テーブルのそばに来た」 歩行 18.6px"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (236,214): 家具の方を向く（right / 期待 right）"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (236,214): 歩行 18.6px / 最短の届く位置まで 20.5px"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (60,238): 停止 (262.5, 211.5) 縁から 11.6px（上限 20） 向き right「木製テーブルのそばに来た」 歩行 196.2px"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (60,238): 家具の方を向く（right / 期待 right）"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (60,238): 歩行 196.2px / 最短の届く位置まで 218.5px"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (440,245): 停止 (373.5, 220.5) 縁から 10.9px（上限 20） 向き left「木製テーブルのそばに来た」 歩行 62.9px"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (440,245): 家具の方を向く（left / 期待 left）"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (440,245): 歩行 62.9px / 最短の届く位置まで 66.9px"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (250,150): 停止 (286.5, 187.5) 縁から 11px（上限 20） 向き down「木製テーブルのそばに来た」 歩行 44.3px"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (250,150): 家具の方を向く（down / 期待 down）"
+    },
+    {
+     "ok": true,
+     "msg": "table ← (250,150): 歩行 44.3px / 最短の届く位置まで 43.5px"
+    },
+    {
+     "ok": true,
+     "msg": "chair ← (236,214): 着席「椅子に座った。ランプの灯りが手元まで届いている」 歩行 121.7px"
+    },
+    {
+     "ok": true,
+     "msg": "chair ← (60,238): 着席「椅子に座った。ランプの灯りが手元まで届いている」 歩行 298.2px"
+    },
+    {
+     "ok": true,
+     "msg": "chair ← (440,245): 着席「正面がふさがっているので横から椅子に座った。ランプの灯りが手元まで届いている」 歩行 53.8px"
+    },
+    {
+     "ok": true,
+     "msg": "chair ← (250,150): 着席「椅子に座った。ランプの灯りが手元まで届いている」 歩行 111.2px"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (236,214): 停止 (136.5, 214.5) 縁から 6.5px 点灯=true 向き left「ランプを点けた（部屋が明るくなり、影がランプから伸びる）」"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (236,214): 家具の方を向く（left / 期待 left）"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (236,214): 歩行 91.5px / 最短の届く位置まで 87px"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (60,238): 停止 (103.5, 214.5) 縁から 6.5px 点灯=true 向き right「ランプを点けた（部屋が明るくなり、影がランプから伸びる）」"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (60,238): 家具の方を向く（right / 期待 right）"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (60,238): 歩行 41.4px / 最短の届く位置まで 40.5px"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (440,245): 停止 (136.5, 214.5) 縁から 6.5px 点灯=true 向き left「ランプを点けた（部屋が明るくなり、影がランプから伸びる）」"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (440,245): 家具の方を向く（left / 期待 left）"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (440,245): 歩行 300.9px / 最短の届く位置まで -px"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (250,150): 停止 (136.5, 214.5) 縁から 6.5px 点灯=true 向き left「ランプを点けた（部屋が明るくなり、影がランプから伸びる）」"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (250,150): 家具の方を向く（left / 期待 left）"
+    },
+    {
+     "ok": true,
+     "msg": "lamp ← (250,150): 歩行 122.5px / 最短の届く位置まで -px"
+    }
+   ]
+  },
+  {
+   "name": "mobile:floor-tap-left",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "floor-tap-left: タップ先 (100,236) へ到着 誤差 0px、めり込みなし（297 フレーム）「着いた」"
+    }
+   ]
+  },
+  {
+   "name": "mobile:floor-tap-right",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "floor-tap-right: タップ先 (400,240) へ到着 誤差 0px、めり込みなし（392 フレーム）「着いた」"
+    }
+   ]
+  },
+  {
+   "name": "mobile:lamp-tap",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "タップでランプまで歩いて点灯（176 フレーム）「ランプを点けた（部屋が明るくなり、影がランプから伸びる）」"
+    }
+   ]
+  },
+  {
+   "name": "mobile:chair-tap",
+   "pass": true,
+   "checks": [
+    {
+     "ok": true,
+     "msg": "タップで椅子まで歩いて着席「正面がふさがっているので横から椅子に座った。ランプの灯りが手元まで届いている」"
+    }
+   ]
+  }
+ ],
+ "shots": [
+  "screenshots/80-counter-default.png",
+  "screenshots/80-counter-alt.png",
+  "screenshots/80-counter-free-lamp.png",
+  "screenshots/72-move-around-default.png",
+  "screenshots/73-move-behind-default.png",
+  "screenshots/74-move-diagonal-default.png",
+  "screenshots/75-move-occlusion-default.png",
+  "screenshots/72-move-around-alt.png",
+  "screenshots/73-move-behind-alt.png",
+  "screenshots/74-move-diagonal-alt.png",
+  "screenshots/75-move-occlusion-alt.png",
+  "screenshots/76-move-after-drag.png",
+  "screenshots/76-move-onto-actor.png",
+  "screenshots/76-move-during-walk.png",
+  "screenshots/77-move-unreachable-default.png",
+  "screenshots/78-move-approach-default.png",
+  "screenshots/77-move-unreachable-alt.png",
+  "screenshots/78-move-approach-alt.png",
+  "screenshots/79-mobile-move-floor.png",
+  "screenshots/79-mobile-move-lamp.png",
+  "screenshots/79-mobile-move-sit.png"
+ ]
+}
