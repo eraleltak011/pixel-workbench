@@ -316,9 +316,35 @@
     for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) ok[j * gw + i] = freeAt(i * GS + GS / 2, j * GS + GS / 2, bl) ? 1 : 0;
     return (S.grid = { key, gw, gh, ok, bl });
   }
-  function lineFree(x0, y0, x1, y1, bl) {
-    const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 1.5);
-    for (let i = 1; i <= n; i++) if (!freeAt(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, bl)) return false;
+  // 直線移動の検査（厳密）: 終点が歩けて、足元 9 点それぞれの軌跡の線分が床・家具のどの辺とも交差しなければ、
+  // 途中の全点で freeAt が成り立つ。点を間引いて調べる方式（旧 1.5px 刻み）は家具の尖った角を最大 1px 削って通った
+  const cross2 = (ax, ay, bx, by, cx, cy) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+  function segHitsPoly(ax, ay, bx, by, poly) {
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [cx, cy] = poly[j], [dx, dy] = poly[i];
+      const d1 = cross2(cx, cy, dx, dy, ax, ay), d2 = cross2(cx, cy, dx, dy, bx, by);
+      const d3 = cross2(ax, ay, bx, by, cx, cy), d4 = cross2(ax, ay, bx, by, dx, dy);
+      if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true;
+    }
+    return false;
+  }
+  const bboxOf = (poly) => poly._bb || (poly._bb = poly.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [Infinity, Infinity, -Infinity, -Infinity]));
+  function lineFree(x0, y0, x1, y1, bl, endKnownFree) {
+    bl = bl || blocks();
+    if (!endKnownFree && !freeAt(x1, y1, bl)) return false;
+    // 足元の範囲を含む線分の外接矩形にかかる家具だけ調べる（床は辺ごとに同じ矩形で間引く）
+    const [rx, ry] = S.layout.actor.radius;
+    const sx0 = Math.min(x0, x1) - rx, sy0 = Math.min(y0, y1) - ry, sx1 = Math.max(x0, x1) + rx, sy1 = Math.max(y0, y1) + ry;
+    const hit = (bb) => bb[0] <= sx1 && bb[2] >= sx0 && bb[1] <= sy1 && bb[3] >= sy0;
+    const polys = [];
+    for (const b of bl) if (hit(bboxOf(b.poly))) polys.push(b.poly);
+    const f = S.layout.room.floor;
+    if (f) for (let i = 0, j = f.length - 1; i < f.length; j = i++) {
+      const [ax, ay] = f[j], [bx, by] = f[i];
+      if (hit([Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)])) polys.push([f[j], f[i]]);
+    }
+    if (!polys.length) return true;
+    for (const [ox, oy] of footPts(0, 0)) for (const poly of polys) if (segHitsPoly(x0 + ox, y0 + oy, x1 + ox, y1 + oy, poly)) return false;
     return true;
   }
   // 目標に最も近い歩ける格子（bias>0 なら今いる場所に近い側を優先）
@@ -331,39 +357,62 @@
     }
     return best;
   }
-  function findPath(sx, sy, tx, ty, bias = 0) {
+  // goalFn(x, y) を渡すと「その条件を満たす最寄りの格子」まで（家具のそばへ寄るとき。中心に近い点を目指すと長い家具では裏側へ回り込む）
+  function findPath(sx, sy, tx, ty, bias = 0, goalFn = null) {
     const G = grid(), { gw, gh, ok } = G;
     const ci = (x) => clamp(Math.floor(x / GS), 0, gw - 1), cj = (y) => clamp(Math.floor(y / GS), 0, gh - 1);
-    const exact = freeAt(tx, ty, G.bl);
-    let goal = exact && ok[cj(ty) * gw + ci(tx)] ? [ci(tx), cj(ty)] : nearestOpen(G, tx, ty, bias, sx, sy);
+    let exact = !goalFn && freeAt(tx, ty, G.bl);
+    let goal = goalFn ? [ci(tx), cj(ty)] : exact && ok[cj(ty) * gw + ci(tx)] ? [ci(tx), cj(ty)] : nearestOpen(G, tx, ty, bias, sx, sy);
     if (!goal) return null;
     let start = [ci(sx), cj(sy)];
     if (!ok[start[1] * gw + start[0]]) { start = nearestOpen(G, sx, sy, 0, sx, sy); if (!start) return null; }
     const N = gw * gh, gs = new Float32Array(N).fill(Infinity), from = new Int32Array(N).fill(-1), closed = new Uint8Array(N);
-    const s0 = start[1] * gw + start[0], g0 = goal[1] * gw + goal[0];
+    // 隣の格子へ移る直線そのものも検査（中心どうしは歩けても、間を家具の尖った角が横切ることがある。結果は格子ごとに保持）
+    const edges = G.edges || (G.edges = new Map());
+    const edgeOk = (a, b) => {
+      const key = a < b ? a * N + b : b * N + a;
+      let v = edges.get(key);
+      if (v === undefined) { v = lineFree(a % gw * GS + GS / 2, ((a / gw) | 0) * GS + GS / 2, b % gw * GS + GS / 2, ((b / gw) | 0) * GS + GS / 2, G.bl, true); edges.set(key, v); }
+      return v;
+    };
+    const s0 = start[1] * gw + start[0];
+    let g0 = goal[1] * gw + goal[0];
+    // 行けない目的地（閉じた隙間など）用: 探索で届いた格子のうち目的地に最も近いもの
+    let near = s0, nearD = Infinity;
+    const toGoal = (k) => Math.hypot(k % gw * GS + GS / 2 - tx, (((k / gw) | 0) * GS + GS / 2 - ty) * 2);
     const heap = [];
     const push = (k, f) => { heap.push([f, k]); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
     const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = i * 2 + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
-    const hfun = (k) => { const dx = Math.abs(k % gw - goal[0]), dy = Math.abs(((k / gw) | 0) - goal[1]); return Math.max(dx, dy) + 0.414 * Math.min(dx, dy); };
+    const hfun = (k) => { if (goalFn) return 0; const dx = Math.abs(k % gw - goal[0]), dy = Math.abs(((k / gw) | 0) - goal[1]); return Math.max(dx, dy) + 0.414 * Math.min(dx, dy); };
     gs[s0] = 0; push(s0, hfun(s0));
     while (heap.length) {
       const [, k] = pop(); if (closed[k]) continue; closed[k] = 1;
+      if (goalFn && goalFn(k % gw * GS + GS / 2, ((k / gw) | 0) * GS + GS / 2)) { g0 = k; break; }
       if (k === g0) break;
+      const dk = toGoal(k); if (dk < nearD) { nearD = dk; near = k; }
       const x = k % gw, y = (k / gw) | 0;
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         if (!dx && !dy) continue;
         const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
         const n = ny * gw + nx; if (!ok[n] || closed[n]) continue;
         if (dx && dy && (!ok[y * gw + nx] || !ok[ny * gw + x])) continue; // 角の擦り抜け禁止
+        if (!edgeOk(k, n)) continue;
         const c = gs[k] + (dx && dy ? 1.414 : 1);
         if (c < gs[n]) { gs[n] = c; from[n] = k; push(n, c + hfun(n)); }
       }
     }
-    if (!closed[g0]) return null;
+    if (!closed[g0]) {
+      // 目的地へつながっていない: 届く範囲で最も近い所まで歩いて止まる（自分の格子から動けないなら行けない扱い）
+      if (near === s0) return null;
+      g0 = near; exact = false;
+    }
     const cells = [];
     for (let k = g0; k !== -1 && k !== s0; k = from[k]) cells.push([k % gw * GS + GS / 2, ((k / gw) | 0) * GS + GS / 2]);
     cells.reverse();
-    if (exact && goal[0] === ci(tx) && goal[1] === cj(ty)) cells.push([tx, ty]);
+    // 出発点が格子の中心からずれていて、最初の格子へ真っすぐ行けないときは、まず自分の格子の中心へ寄る
+    if (cells.length && !lineFree(sx, sy, cells[0][0], cells[0][1], G.bl)) cells.unshift([start[0] * GS + GS / 2, start[1] * GS + GS / 2]);
+    // 目的地そのものが歩けて、最後の格子から真っすぐ行けるなら格子の中心ではなく目的地で止まる
+    if (exact) { const last = cells.length ? cells[cells.length - 1] : [sx, sy]; if (lineFree(last[0], last[1], tx, ty, G.bl)) cells.push([tx, ty]); }
     // 糸引き（見通せる点まで直線でつなぐ）
     const out = []; let cur = [sx, sy], i = 0;
     while (i < cells.length) {
@@ -383,7 +432,7 @@
   function walkTo(x, y, onArrive, opts = {}) {
     const A = S.actor;
     if (A.seat) standUp(true);
-    const path = findPath(A.x, A.y, x, y, opts.bias || 0);
+    const path = findPath(A.x, A.y, x, y, opts.bias || 0, opts.goal || null);
     if (!path) { A.path = null; status('そこへは行けない（家具か壁にふさがれている）'); return false; }
     A.path = path; A.onArrive = onArrive || null; A.target = opts.marker === false ? null : path[path.length - 1] || [A.x, A.y];
     if (!path.length) arrive();
@@ -402,7 +451,7 @@
     for (const [ux, uy] of [[0.894, 0.447], [0.894, -0.447]]) { const p = dx * ux + dy * uy; cand.push([ux * p, uy * p]); }
     for (const [mx, my] of cand) {
       if (Math.hypot(mx, my) < 0.05) continue;
-      if (freeAt(A.x + mx, A.y + my, bl)) { A.x += mx; A.y += my; return true; }
+      if (lineFree(A.x, A.y, A.x + mx, A.y + my, bl)) { A.x += mx; A.y += my; return true; }
     }
     return false;
   }
@@ -447,11 +496,22 @@
       }, { bias: 0.35 });
       return;
     }
-    // それ以外（テーブル）: そばへ寄って向く
+    // それ以外（テーブル）: 今いる側の縁のそば（足元楕円の外側 6px 以内）へ最短で寄って向く
+    const b = blockOf(it), near = S.layout.actor.radius[0] + 6;
     walkTo(it.pos[0], it.pos[1], () => {
       faceTo(it.pos[0], it.pos[1]); render();
       status(`${it.label || it.id}のそばに来た`);
-    }, { bias: 0.35 });
+    }, { goal: (x, y) => polyDist(x, y, b.poly) <= near });
+  }
+  function polyDist(x, y, poly) {
+    if (inPoly(x, y, poly)) return 0;
+    let best = Infinity;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [ax, ay] = poly[j], [bx, by] = poly[i], vx = bx - ax, vy = by - ay;
+      const t = clamp(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy), 0, 1);
+      best = Math.min(best, Math.hypot(x - ax - vx * t, y - ay - vy * t));
+    }
+    return best;
   }
   const pathLen = (p) => { let L = 0, x = S.actor.x, y = S.actor.y; for (const [a, b] of p) { L += Math.hypot(a - x, b - y); x = a; y = b; } return L; };
   function sit(it, quiet, side) {
@@ -526,7 +586,15 @@
     if (!A) return list;
     let idx = 0;
     if (A.seat) idx = list.findIndex((i) => i.id === A.seat) + 1;
-    else list.forEach((it, i) => { if (actorInFront(it)) idx = i + 1; });
+    else {
+      // 絵が重なる家具だけで前後を決める（重ならない遠くの家具の手前にいるだけで、全家具の手前に差し込まれないように）
+      const a = S.layout.actor, ax = Math.round(A.x) - a.anchor[0], ay = Math.round(A.y) - a.anchor[1];
+      list.forEach((it, i) => {
+        const g = geo(it);
+        if (ax >= g.x + g.w || ax + a.frame[0] <= g.x || ay >= g.y + g.h || ay + a.frame[1] <= g.y) return;
+        if (actorInFront(it)) idx = Math.max(idx, i + 1);
+      });
+    }
     list.splice(idx, 0, { _actor: true });
     return list;
   }
