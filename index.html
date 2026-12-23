@@ -83,12 +83,34 @@
   </div>
   <div id="status"></div>
   <div id="hand" hidden><span id="handIcon"></span><span id="handLabel"></span><button id="handBack" type="button">戻す</button></div>
-  <div id="tray" hidden><span class="trayTitle">引き出しの中</span><span id="trayItems"></span></div>
+  <div id="tray" hidden><span class="trayTitle">引き出しの中</span><span id="trayItems"></span><button id="trayLook" type="button" title="引き出しの中をクローズアップで見る">のぞく</button></div>
   <div id="buttons">
     <button id="hintBtn" type="button" title="さわれる場所を表示">さわれる場所</button>
     <button id="listBtn" type="button" title="見つけた反応の一覧">一覧</button>
     <button id="resetBtn" type="button" title="記録を消す">リセット</button>
   </div>
+</div>
+<!-- 引き出しのクローズアップ（外側タップ / 閉じる / Esc で閉じる） -->
+<div id="drawerView" hidden role="dialog" aria-modal="true" aria-labelledby="dvTitle">
+  <div id="dvScroll">
+    <div id="dvFrame">
+      <img id="dvImg" src="assets/drawer.jpg" alt="開いた引き出しのクローズアップ。電池、鍵、手紙、砂糖の瓶、懐中時計" draggable="false">
+      <!-- 懐中時計の文字盤（元画像 2688x1512 px 座標）。開くと今の時刻を指す -->
+      <svg id="watchFace" viewBox="0 0 2688 1512" preserveAspectRatio="none" aria-hidden="true">
+        <g transform="translate(1710 1036) scale(1 .79)" shape-rendering="crispEdges">
+          <circle r="138" fill="#f1e8d0"/>
+          <g id="watchTicks" fill="#3a2a1a"></g>
+          <line id="wHour" x1="0" y1="0" x2="0" y2="-62" stroke="#2a1d10" stroke-width="10"/>
+          <line id="wMin" x1="0" y1="0" x2="0" y2="-100" stroke="#2a1d10" stroke-width="7"/>
+          <line id="wSec" x1="0" y1="18" x2="0" y2="-112" stroke="#b3262a" stroke-width="4"/>
+          <rect x="-8" y="-8" width="16" height="16" fill="#c99a3a"/>
+        </g>
+      </svg>
+      <div id="watchTime" aria-live="polite"></div>
+      <div id="dvSpots"></div>
+    </div>
+  </div>
+  <div id="dvBar"><span id="dvTitle">引き出しの中</span><span id="dvMsg">道具をタップして手に取る</span><button id="dvClose" type="button">閉じる ✕</button></div>
 </div>
 <div id="list" hidden></div>
 <div id="toast"></div>

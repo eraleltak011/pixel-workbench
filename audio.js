@@ -167,6 +167,14 @@ const SND = (() => {
       if (!ok()) return; const t = now();
       tone(523, t, 0.7, { f2: 180, vol: 0.06, type: 'triangle' });
     },
+    // 懐中時計: 竜頭を押す カチッ → 蓋がパカッ → 小さなベル → 数秒チクタク
+    watchOpen() {
+      if (!ok()) return; const t = now();
+      tone(2800, t, 0.02, { type: 'square', vol: 0.07 }); noise(t, 0.03, { f: 4000, q: 3, vol: 0.1 });
+      noise(t + 0.09, 0.07, { type: 'highpass', f: 2500, vol: 0.12 }); tone(1200, t + 0.09, 0.08, { f2: 1900, type: 'triangle', vol: 0.05 });
+      [1, 2.76, 5.4].forEach((p, i) => tone(2093 * p, t + 0.22, 0.9 / (i + 1), { vol: 0.05 / (i + 1) }));
+      for (let i = 0; i < 6; i++) sfx.tick(t + 0.6 + i * 0.5);
+    },
     pickup() { if (!ok()) return; const t = now(); tone(1568, t, 0.08, { type: 'square', vol: 0.05 }); tone(2093, t + 0.07, 0.12, { type: 'square', vol: 0.05 }); },
     sparkle() {
       if (!ok()) return; const t = now();

@@ -257,14 +257,74 @@ body[data-held="letter"] #hs-note, body[data-held="sugar"] #hs-coffee { border-c
   #buttons button { flex: 1; }
   #hand, #tray { width: 100%; }
   #tray { flex-wrap: wrap; gap: 4px 8px; }
-  .trayTitle { width: 100%; }
-  #trayItems { flex-wrap: nowrap; }
+  .trayTitle { flex: 1; }
+  #trayLook { order: 1; }
+  #trayItems { flex-wrap: nowrap; order: 2; width: 100%; }
   #handLabel { flex: 1; }
   #toast { bottom: auto; top: calc(10px + env(safe-area-inset-top)); white-space: normal; width: max-content; max-width: calc(100vw - 20px); text-align: center; }
   #intro { top: auto; bottom: 130px; right: 10px; left: 10px; max-width: none; }
   #list { top: auto; bottom: 130px; left: 10px; right: 10px; }
   .portraitOnly { display: inline; }
 }
+/* ---------- 引き出しのクローズアップ ---------- */
+#drawerView {
+  position: fixed; inset: 0; z-index: 20; background: rgba(8, 8, 14, .78);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px; animation: dvIn .22s ease-out;
+}
+#drawerView[hidden] { display: none; }
+@keyframes dvIn { from { opacity: 0; } to { opacity: 1; } }
+#dvScroll { max-width: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+#dvScroll::-webkit-scrollbar { display: none; }
+#dvFrame {
+  position: relative; width: min(92vw, calc((100vh - 90px) * 16 / 9)); aspect-ratio: 16 / 9;
+  border: 3px solid #6b4a2b; box-shadow: 0 0 0 3px #1a120a, 0 10px 40px rgba(0,0,0,.6);
+  animation: dvZoom .25s ease-out;
+}
+@keyframes dvZoom { from { transform: scale(.92); } to { transform: scale(1); } }
+#dvImg, #watchFace, #dvSpots { position: absolute; inset: 0; width: 100%; height: 100%; }
+#dvImg { display: block; image-rendering: pixelated; user-select: none; -webkit-user-select: none; }
+#watchFace { pointer-events: none; opacity: 0; transition: opacity .35s; }
+#drawerView.watchOn #watchFace { opacity: 1; }
+#watchTime {
+  position: absolute; left: 63.5%; top: 83%; transform: translate(-50%, 0) scale(.8);
+  background: rgba(18, 16, 26, .88); border: 2px solid #ffd27a; color: #ffd27a; padding: 2px 8px;
+  font-size: 15px; letter-spacing: .05em; pointer-events: none; opacity: 0; transition: opacity .3s, transform .3s;
+}
+#drawerView.watchOn #watchTime { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.dvs {
+  position: absolute; padding: 0; margin: 0; background: transparent; cursor: pointer; font: inherit;
+  border: 2px dashed rgba(255, 230, 160, .45); border-radius: 6px;
+}
+.dvs:hover, .dvs:focus-visible { border-color: #ffd27a; border-style: solid; background: rgba(255, 210, 122, .10); outline: none; }
+.dvs.gone { cursor: default; border-color: transparent; background: rgba(28, 16, 8, .72); }
+.dvTag {
+  position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 50%); white-space: nowrap;
+  background: rgba(18, 16, 26, .85); border: 1px solid #6b4a2b; color: #f3e6c8; padding: 1px 6px; font-size: 12px;
+  pointer-events: none;
+}
+.dvs.gone .dvTag { color: #a99a80; }
+#dvBar {
+  display: flex; align-items: center; gap: 10px; width: min(92vw, 640px);
+  background: rgba(18, 16, 26, .9); border: 2px solid #6b4a2b; box-shadow: 0 0 0 2px #1a120a; padding: 4px 4px 4px 10px;
+}
+#dvTitle { color: #ffd27a; font-size: 14px; }
+#dvMsg { flex: 1; font-size: 12px; color: #c9b48e; }
+#dvClose {
+  font: inherit; font-size: 14px; color: #f3e6c8; background: #2a1d12; border: 2px solid #6b4a2b;
+  min-height: 44px; min-width: 44px; padding: 6px 12px; cursor: pointer;
+}
+#dvClose:focus-visible { outline: 3px solid #ffd27a; }
+body.dvOpen #toast { z-index: 30; }
+@media (orientation: portrait) {
+  /* 縦: 画像を横にはみ出させて大きく表示し、横スクロールで見渡す */
+  #drawerView { padding: 12px 0; }
+  #dvScroll { width: 100%; }
+  #dvFrame { width: 180vw; border-left: 0; border-right: 0; }
+  #dvBar { width: calc(100vw - 20px); }
+  #dvMsg { font-size: 11px; }
+}
 @media (prefers-reduced-motion: reduce) {
+  #drawerView, #dvFrame { animation: none; }
   .rustle, .wobble, .hop, #clock.dance, #plant.groove { animation: none !important; }
 }

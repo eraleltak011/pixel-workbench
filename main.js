@@ -23,6 +23,7 @@ const REACTIONS = [
   ['books', '本がぽふっ'],
   ['plant', '葉っぱがさわさわ'],
   ['note', 'メモに落書き'],
+  ['watch', '懐中時計の蓋を開けた'],
   ['cBattery', '電池で時計が動き出した', true],
   ['cDance', '音楽で時計が踊る', true],
   ['cShadow', 'ランプの光で影も揺れる', true],
@@ -31,6 +32,7 @@ const REACTIONS = [
   ['cKey', '鍵で本の秘密のページが開いた', true],
   ['cLetter', '手紙に返事を書いた', true],
   ['cSugar', '砂糖を溶かすと湯気が甘く変わる', true],
+  ['cWatch', '置き時計と懐中時計の時刻がそろった', true],
 ];
 const LABEL = Object.fromEntries(REACTIONS.map(r => [r[0], r]));
 const STORE = 'pixel-workbench-found-v1';
@@ -497,6 +499,7 @@ function refreshItems() {
   hand.hidden = !S.held;
   body.dataset.held = S.held || '';
   if (S.held) { $('handIcon').innerHTML = iconSVG(S.held); $('handLabel').textContent = ITEM[S.held].hint; }
+  refreshDrawerView();
   setStatus();
 }
 onTap('drawer', () => {
@@ -505,6 +508,7 @@ onTap('drawer', () => {
   animateDrawer(S.drawerOpen ? DRAWER_OPEN : 0);
   if (S.drawerOpen) discover('drawer');
   refreshItems();
+  if (S.drawerOpen) setTimeout(openDrawerView, 260); // 引き出しが開ききる頃にクローズアップ
 });
 function pickItem(k) {
   if (!inDrawer(k)) return;
@@ -515,6 +519,7 @@ function pickItem(k) {
   if (k === 'battery') discover('battery');
   toast(ITEM[k].pick, false, 3400);
   refreshItems();
+  closeDrawerView(); // 手に取ったら机に戻って使い道を探す
 }
 function putBack(silent) {
   if (!S.held) return;
@@ -546,6 +551,100 @@ HS.drawerItems.addEventListener('keydown', e => {
 });
 $('trayItems').addEventListener('click', e => { const b = e.target.closest('button[data-item]'); if (b) pickItem(b.dataset.item); });
 $('handBack').addEventListener('click', () => putBack(false));
+
+// ---------------------------------------------------------------- 5b. 引き出しのクローズアップ（assets/drawer.jpg）
+// ホットスポットはクローズアップ画像に対する %。[left, top, width, height, ラベル]
+const DV_SPOTS = {
+  battery: [32.2, 26.9, 11.3, 14.5, '電池'],
+  key: [45.4, 33.1, 15.7, 11.4, '鍵'],
+  sugar: [63.3, 30.4, 8.0, 22.8, '砂糖の瓶（角砂糖）'],
+  letter: [32.2, 44.6, 24.1, 24.4, '手紙'],
+  watch: [56.9, 56.6, 13.6, 23.5, '懐中時計'],
+};
+const dv = $('drawerView'), dvSpots = $('dvSpots');
+const DVS = {};
+for (const [k, [l, t, w, h, label]] of Object.entries(DV_SPOTS)) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'dvs'; b.dataset.k = k; b.setAttribute('aria-label', label); b.title = label;
+  Object.assign(b.style, { left: l + '%', top: t + '%', width: w + '%', height: h + '%' });
+  b.innerHTML = `<span class="dvTag">${label}</span>`;
+  dvSpots.appendChild(b); DVS[k] = b;
+}
+// 文字盤の目盛り（円座標。SVG 側で縦 .79 につぶして楕円にしている）
+$('watchTicks').innerHTML = Array.from({ length: 12 }, (_, i) => {
+  const a = i * Math.PI / 6, r = 120, big = i % 3 === 0;
+  return `<rect x="${Math.sin(a) * r - (big ? 6 : 4)}" y="${-Math.cos(a) * r - (big ? 9 : 5)}" width="${big ? 12 : 8}" height="${big ? 18 : 10}"/>`;
+}).join('');
+
+function refreshDrawerView() {
+  for (const k of ITEM_ORDER) {
+    const gone = !inDrawer(k);
+    DVS[k].classList.toggle('gone', gone);
+    DVS[k].disabled = gone;
+    DVS[k].querySelector('.dvTag').textContent = !gone ? DV_SPOTS[k][4]
+      : S.held === k ? '手に持っている' : '使った';
+  }
+}
+let dvReturnFocus = null;
+function openDrawerView() {
+  if (!S.drawerOpen || !dv.hidden) return;
+  dvReturnFocus = document.activeElement;
+  refreshDrawerView();
+  dv.hidden = false; body.classList.add('dvOpen');
+  // スマホ縦: 画像は横スクロール。最初は道具が並ぶ中央へ
+  const sc = $('dvScroll'), fr = $('dvFrame');
+  sc.scrollLeft = fr.offsetWidth * 0.57 - sc.clientWidth / 2;
+  if (dv.classList.contains('watchOn')) { drawWatch(); watchTimer = setInterval(drawWatch, 1000); }
+  $('dvClose').focus({ preventScroll: true });
+}
+function closeDrawerView() {
+  if (dv.hidden) return;
+  dv.hidden = true; body.classList.remove('dvOpen');
+  clearInterval(watchTimer);
+  if (dvReturnFocus && dvReturnFocus.focus && document.contains(dvReturnFocus)) dvReturnFocus.focus({ preventScroll: true });
+}
+dvSpots.addEventListener('click', e => {
+  const b = e.target.closest('.dvs');
+  if (!b || b.disabled) return;
+  if (b.dataset.k === 'watch') openWatch(); else pickItem(b.dataset.k);
+});
+$('dvClose').addEventListener('click', closeDrawerView);
+// 外側（画像以外）をタップで閉じる
+dv.addEventListener('click', e => { if (!e.target.closest('#dvFrame, #dvBar')) closeDrawerView(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dv.hidden) { e.preventDefault(); closeDrawerView(); } });
+// モーダル内でフォーカスを循環
+dv.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const f = [...dv.querySelectorAll('button:not([disabled])')];
+  const i = f.indexOf(document.activeElement);
+  if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+  else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+});
+$('trayLook').addEventListener('click', openDrawerView);
+
+// 懐中時計: タップで蓋が開く音、文字盤が今の時刻を指し、時刻を表示。もう一度タップで閉じる
+let watchTimer = null;
+function drawWatch() {
+  const d = new Date(), s = d.getSeconds(), m = d.getMinutes() + s / 60, h = (d.getHours() % 12) + m / 60;
+  $('wHour').setAttribute('transform', `rotate(${h * 30})`);
+  $('wMin').setAttribute('transform', `rotate(${m * 6})`);
+  $('wSec').setAttribute('transform', `rotate(${s * 6})`);
+  const p = n => String(n).padStart(2, '0');
+  $('watchTime').textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(s)}`;
+}
+function openWatch() {
+  if (dv.classList.toggle('watchOn')) {
+    SND.sfx.watchOpen();
+    drawWatch(); clearInterval(watchTimer); watchTimer = setInterval(drawWatch, 1000);
+    S.watchSeen = true;
+    discover('watch');
+    if (S.where.battery === 'clock') discover('cWatch');
+    else toast(`懐中時計は ${$('watchTime').textContent} を指している。机の置き時計は止まったまま…`, false, 3400);
+  } else {
+    SND.sfx.dullClick();
+    clearInterval(watchTimer);
+  }
+}
 
 // ---------------------------------------------------------------- 6. コーヒー（湯気・角砂糖・かき混ぜ）
 const CUP = [1517, 735];
@@ -609,6 +708,7 @@ onTap('clock', () => {
   if (S.held === 'battery') {
     useHeld(); S.where.battery = 'clock'; body.classList.add('clockRun');
     SND.setClock(true); SND.sfx.chime(); discover('cBattery'); discover('clock');
+    if (S.watchSeen) discover('cWatch');
   } else if (S.where.battery === 'clock') {
     SND.sfx.chime(); discover('clock');
   } else {
