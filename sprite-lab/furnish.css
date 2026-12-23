@@ -56,3 +56,10 @@ button[aria-pressed="true"] { border-color: #ffd27a; color: #ffd27a; }
   #inspector { width: auto; max-height: 38vh; }
   button, .btn, select { min-height: 44px; }
 }
+
+/* キャラ・歩行の当たり判定 */
+#overlay .block { fill: #ff5a4a18; stroke: #ff5a4a; stroke-width: 1; stroke-dasharray: 3 2; }
+#overlay .seat { fill: #7dff8a; stroke: #000; stroke-width: 1; }
+#overlay .approach { fill: none; stroke: #7dff8a; stroke-width: 1; }
+#overlay .actor { fill: #ffffff22; stroke: #fff; stroke-width: 1; stroke-dasharray: 2 2; }
+#overlay .target { fill: none; stroke: #ffe8a0; stroke-width: 1; opacity: .8; }

@@ -3,7 +3,8 @@
 
   python3 sprite-lab/tools/furnish_shot.py out.png "furnish.html?layout=default" [steps.json] [--size 1280x800] [--mobile]
 
-steps.json: [{"drag": [[x0,y0],[x1,y1]]}, {"click": [x,y]}, {"eval": "js"}, {"wait": ms}, {"key": "E"}]
+steps.json: [{"drag": [[x0,y0],[x1,y1]]}, {"click": [x,y]}, {"eval": "js"}, {"wait": ms}, {"key": "E"},
+            {"keydown": "ArrowLeft"}, {"keyup": "ArrowLeft"}, {"tap": [x,y]}, {"savecanvas": "path.png"}]
 座標はキャンバスのネイティブ座標(480x270)。console のエラーと eval の結果を標準出力へ出す。
 """
 import base64
@@ -110,7 +111,7 @@ def main():
         ws.call('Emulation.setDeviceMetricsOverride', width=W, height=H, deviceScaleFactor=2 if mobile else 1, mobile=mobile)
         if mobile:
             ws.call('Emulation.setTouchEmulationEnabled', enabled=True)
-        ws.call('Page.navigate', url=BASE + page)
+        ws.call('Page.navigate', url=page if page.startswith('http') else BASE + page)
         time.sleep(1.5)
 
         def ev(js):
@@ -135,6 +136,17 @@ def main():
             elif 'click' in st:
                 cx, cy = to_client(*st['click'])
                 mouse('mousePressed', cx, cy); mouse('mouseReleased', cx, cy)
+            elif 'keydown' in st or 'keyup' in st:
+                # 押しっぱなしの確認用（keydown → wait → keyup）
+                k = st.get('keydown') or st.get('keyup')
+                code = {'ArrowLeft': 37, 'ArrowUp': 38, 'ArrowRight': 39, 'ArrowDown': 40}.get(k, 0)
+                ws.call('Input.dispatchKeyEvent', type='rawKeyDown' if 'keydown' in st else 'keyUp', key=k, code=k,
+                        windowsVirtualKeyCode=code)
+            elif 'tap' in st:
+                # タッチ（モバイル確認用）
+                cx, cy = to_client(*st['tap'])
+                ws.call('Input.dispatchTouchEvent', type='touchStart', touchPoints=[{'x': cx, 'y': cy}])
+                ws.call('Input.dispatchTouchEvent', type='touchEnd', touchPoints=[])
             elif 'key' in st:
                 ws.call('Input.dispatchKeyEvent', type='keyDown', key=st['key'], text=st['key'] if len(st['key']) == 1 else '')
                 ws.call('Input.dispatchKeyEvent', type='keyUp', key=st['key'])

@@ -82,7 +82,13 @@
   "#f3d9a1",
   "#f1dbaa",
   "#f8eac0",
-  "#f9ecc6"
+  "#f9ecc6",
+  "#672f29",
+  "#b6745d",
+  "#e38c69",
+  "#c7af92",
+  "#d1b796",
+  "#d8c19e"
  ],
  "sprites": {
   "table": {
@@ -130,5 +136,37 @@
    ]
   }
  },
- "elapsedSec": 6.9
+ "elapsedSec": 6.9,
+ "character": {
+  "file": "char.png",
+  "source": "character-sheet-gemini-01.jpg",
+  "sourcePixel": 5.6,
+  "phase": [
+   3.6,
+   4.4
+  ],
+  "frame": [
+   29,
+   51
+  ],
+  "anchor": [
+   14,
+   51
+  ],
+  "rows": [
+   "down",
+   "up",
+   "left",
+   "right"
+  ],
+  "cols": 3,
+  "charColors": [
+   "#672f29",
+   "#b6745d",
+   "#e38c69",
+   "#c7af92",
+   "#d1b796",
+   "#d8c19e"
+  ]
+ }
 }

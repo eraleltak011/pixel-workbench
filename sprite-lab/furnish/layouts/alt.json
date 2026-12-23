@@ -97,6 +97,12 @@
      28
     ],
     "link": "none"
+   },
+   "block": {
+    "foot": [
+     17,
+     28
+    ]
    }
   },
   {
@@ -145,6 +151,19 @@
      11
     ],
     "link": "hull"
+   },
+   "block": {
+    "foot": [
+     10,
+     11
+    ]
+   },
+   "seat": {
+    "at": [
+     20,
+     46
+    ],
+    "face": "left"
    }
   },
   {
@@ -191,8 +210,27 @@
     ],
     "radius": 80,
     "color": "#ffc070",
-    "strength": 0.5
+    "strength": 0.5,
+    "reachSeated": 56,
+    "roomGain": 0.08,
+    "shadow": 0.6,
+    "shadowReach": 2.4
+   },
+   "block": {
+    "shape": "ellipse",
+    "foot": [
+     5,
+     5
+    ]
    }
   }
- ]
+ ],
+ "actor": {
+  "src": "char.png",
+  "pos": [
+   236,
+   214
+  ],
+  "dir": "left"
+ }
 }
